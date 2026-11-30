@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qwen3 0.6B C++ 部署指南｜CPU 验收基线与 GPU 路线</title>
 <style>
-:root{color-scheme:light;--ink:#182b3a;--muted:#536575;--blue:#175c8f;--line:#d7e1e8;--paper:#f3f6f9}
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);max-width:1100px;margin:auto;padding:32px 24px;line-height:1.65}
+/* Preserve the existing single-light technical-document treatment. */
+:root{--bg:#ffffff;--font-display:"Segoe UI","Microsoft YaHei",sans-serif;--font-body:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--font-code:ui-monospace,Consolas,monospace;color-scheme:light;--ink:#182b3a;--muted:#536575;--blue:#175c8f;--line:#d7e1e8;--paper:#f3f6f9}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);max-width:1100px;margin:auto;padding:32px 24px;line-height:1.65}
 header{border-top:5px solid var(--blue);padding:22px 0}h1{font-size:2.1rem;line-height:1.2}h2{border-bottom:1px solid var(--line);padding-bottom:10px;margin-top:44px}h3{margin-top:26px}a{color:var(--blue)}a:focus-visible{outline:3px solid #df9400;outline-offset:3px}
 .small,footer{font-size:.9rem;color:var(--muted)}nav{background:var(--paper);padding:18px 24px;border-radius:8px}nav ol{columns:2;margin:0;padding-left:22px}section{scroll-margin-top:20px}.note,.warning{padding:14px 18px;margin:18px 0;border-left:4px solid var(--blue);background:#edf5fb}.warning{border-color:#aa6500;background:#fff5e5}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.94rem}th,td{padding:10px;text-align:left;vertical-align:top;border:1px solid var(--line)}th{background:var(--paper)}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}pre{padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:5px;overflow-x:auto;line-height:1.5}pre code{overflow-wrap:normal}figure{margin:20px 0}figcaption{font-size:.9rem;color:var(--muted)}.tag{font-weight:700;white-space:nowrap}footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px}
-@media(max-width:650px){body{padding:18px 14px}h1{font-size:1.7rem}nav ol{columns:1}th,td{padding:8px}}
+@media(max-width:650px){body{padding:18px 16px}h1{font-size:1.7rem}nav ol{columns:1}th,td{padding:8px}}
 @media print{body{max-width:none;padding:0;font-size:10pt}nav{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}tr,figure{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit}}
 
-html{scroll-behavior:smooth}body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+html{scroll-behavior:smooth}body{font-family:var(--font-body)}h1,h2,h3{font-family:var(--font-display);text-wrap:balance}pre code{font-family:var(--font-code)}section,td{min-width:0}p,li,td{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .lead{font-size:1.12rem}.eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;font-weight:700;color:#175c8f}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.card{background:#f3f6f9;border:1px solid #d7e1e8;border-radius:9px;padding:16px}.card strong{display:block;margin-bottom:7px}
 .pass{color:#13634d}.pending{color:#995700}.blocked{color:#9e342b}.pill{display:inline-block;border-radius:4px;background:#e9eff5;padding:2px 7px;font-size:.82rem;font-weight:650}
 details{border:1px solid #d7e1e8;border-radius:6px;padding:12px 16px;margin:18px 0}summary{cursor:pointer;font-weight:650}.diagram{display:block;width:100%;height:auto;background:#f8fafc;border:1px solid #d7e1e8;border-radius:8px}.source{font-size:.88rem;color:#536575}
-@media(max-width:650px){.cards{grid-template-columns:1fr}.diagram{min-width:580px}.diagram-wrap{overflow-x:auto}h2{font-size:1.35rem}}
+@media(max-width:650px){.cards{grid-template-columns:1fr}.diagram{min-width:0}.diagram-wrap{overflow-x:auto}h2{font-size:1.35rem}}
 @media print{.cards{display:block}.card{margin-bottom:8px}details{break-inside:avoid}.diagram{max-height:340px}a[href^="http"]{overflow-wrap:anywhere}}
 </style>
 </head>
@@ -27,10 +29,17 @@ details{border:1px solid #d7e1e8;border-radius:6px;padding:12px 16px;margin:18px
 <p class="eyebrow">WTP184 · Dialogue V3 · checkpoint-8343</p>
 <h1>Qwen3 0.6B C++ 部署指南<br>CPU 验收基线与 GPU 路线</h1>
 <p class="lead">Ubuntu CPU 独立集成已按 v7 完成验收。复用同一请求、分词和响应协议，继续规划 GPU 后端；生产、CentOS 和 Android 集成另行验证。</p>
-<p class="small">文档维护：2026-11-13。前半部分保留 CPU 验收基线与后续 GPU 计划；英文 API、命令和故障说明按现有实现校准。v7 数字为保留的历史验收结果，新的可复现工具与结果另行标明。</p>
+<p class="small">文档维护：2026-11-30。前半部分保留 CPU 验收基线与后续 GPU 计划；英文 API、命令和故障说明按现有实现校准。v7 数字为保留的历史验收结果，新的可复现工具与结果另行标明。</p>
 </header>
+<aside class="note" lang="en"><strong>New learning guide:</strong> start with <a href="#context-basics">context and KV basics</a>, then the <a href="#benchmark-plan">benchmark plan</a>, <a href="#production-design">multi-machine production design</a> and <a href="#inference-techniques">ten techniques explained</a>. These are proposed next steps, not executed experiments. Historical acceptance evidence below is unchanged.</aside>
 <aside class="note"><strong>最新状态：v7 DONE（依据用户执行报告）。</strong>29/29 测试通过；F32 和 Q8 各 8/8 固定用例、10/10 warm 重复通过。<code>"response_unknown_marker": "unknown"</code> 已生效，原始 unknown 按预期解析为业务拒识，模型输出及 parser 实现未改。<strong>完成范围为 Ubuntu 独立实验；GPU、生产、CentOS 和 Android 尚未验收。</strong>本次同步文档，没有独立重跑远端测试。</aside>
 <nav aria-label="目录"><ol>
+<li><a href="#context-basics">Learn: context, history, KV and compaction</a></li>
+<li><a href="#benchmark-plan">Plan: attributable model benchmarks</a></li>
+<li><a href="#observation-plan">Observe: per-turn evidence and regression causes</a></li>
+<li><a href="#production-design">Design: production across inference machines</a></li>
+<li><a href="#inference-techniques">Explain: the ten inference techniques</a></li>
+<li><a href="#learning-roadmap">Start small: learning and rollout roadmap</a></li>
 <li><a href="#cpu-quickstart">Start here: complete CPU experiment</a></li>
 <li><a href="#cpu-autotune">CPU auto-tuner: workflow and measured outcome</a></li>
 <li><a href="#cpu-continuation">Continuation: measured Q5/four-thread subset selection</a></li>
@@ -62,26 +71,26 @@ V3 BuildRequest -> seven-field JSON -> selected template -> tokenizer
 Thin workflow tool
 canonical build/tests -> selected binary provenance -> F32 acceptance
  -> Q8 acceptance only after F32 passes -> result summary</code></pre>
-<table><thead><tr><th>Component</th><th>What to remember</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>What to remember</th></tr></thead><tbody>
 <tr><td>Model weights</td><td>The separate F32/Q8 GGUF files contain the model. A successful conversion is not an inference pass. Reuse them; do not repeat conversion to try the launcher.</td></tr>
 <tr><td>Native SDK</td><td>Matching libllama/GGML libraries plus headers. Explicitly select <code>nfc_v6</code>; baseline remains the default in the older build runner.</td></tr>
 <tr><td>Protocol/configuration</td><td><strong>Shared business protocol: <code>nlu_10</code></strong>, through the existing <code>Nlu10Protocol</code> request builder and response parser. Preserve the seven request fields, service-default omitted thinking and selected <code>unknown</code> rejection. The v7 fixture and descriptor must agree; do not rewrite generated output.</td></tr>
 <tr><td>Mutable inference state</td><td>The existing provider owns model/context/sampler lifetime and resets independent calls. This serial experiment does not establish concurrent-session safety or production history integration.</td></tr>
 <tr><td>Result</td><td>Check structured acceptance as well as exits: six tokenizer references, eight fixed calls including A–B–A, exact callback/parser delivery and ten warm repetitions per model. An expected unknown rejection is not a domain prediction.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p id="cpu-workflow-status"><strong>17 November 2026: full nlu_10 CPU workflow PASS.</strong> The installed launcher passed 83/83 model-free tests on Python 3.6.9. The real canonical run passed 4/4 Bazel test targets (66/66 unit tests), a fresh build/link/closure check, and F32 then Q8 acceptance. Each model passed eight fixed cases and ten warm calls, including tokenizer parity, A-B-A reset, exact raw callback/parser delivery and expected unknown rejection. Exactly 36 native generations ran, with no retries, HF calls or model-HTTP calls. Seed, source and binary provenance are retained. This completes the standalone reproduction baseline, not auto-tuning, production deployment or Android/GPU validation. See the <a href="../check/PLAN-20261113-qwen3-cpu-workflow-CHECK.md">execution check</a>.</p>
 <h3>Captured results from the completed run</h3>
-<table><thead><tr><th>Step</th><th>Actual outcome</th><th>Command elapsed</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Actual outcome</th><th>Command elapsed</th></tr></thead><tbody>
 <tr><td>Explicit seed preparation</td><td>PASS: 6 independent verified archives, 247,841,785 bytes; original cache/provenance unchanged.</td><td>0.831 s</td></tr>
 <tr><td>Canonical test</td><td>Exit 0; 4/4 targets, 66/66 native unit tests.</td><td>23.419 s</td></tr>
 <tr><td>Fresh build</td><td>Exit 0; compile/link, selected SDK closure and current ELF/build receipt PASS.</td><td>17.958 s</td></tr>
 <tr><td>Native acceptance</td><td>Exit 0; F32 18/18 calls, then Q8 18/18 calls; all 15 structured checks per model true.</td><td>39.145 s</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p><strong>Ten warm Process samples per model:</strong> F32 min/median/max <code>1174.975 / 1183.142 / 1186.953 ms</code>; Q8 <code>629.549 / 639.370 / 659.217 ms</code>. Process includes codec/provider/parser/reset. The provider-load fields were <code>548.136 / 474.153 ms</code> (F32/Q8), affected by mmap and page cache; these are not disk-cold startup, whole-Dialogue latency, an SLO, or a Release-build performance comparison. The fixed C++11 harness remains the debug build; no automatic thread/quantization search was run.</p>
 <p><strong>Open the evidence:</strong> <a href="../../.claude/tmp/qwen3-cpu-workflow-20261113/evidence/phase3-20261117T025637Z-5be44661/accept/summary.json">acceptance summary</a>, <a href="../../.claude/tmp/qwen3-cpu-workflow-20261113/evidence/phase3-20261117T025637Z-5be44661/build/build-receipt.json">current build receipt</a>, <a href="../../.claude/tmp/qwen3-cpu-workflow-20261113/phase3-execution-20261117T025637Z-5be44661.log">exact commands and execution log</a>. The detailed report preserves full remote log locations. These paths are available in the working tree and may not accompany a standalone HTML export.</p>
 <p><strong>Protocol and scope baseline:</strong> use <code>nlu_10</code> for this experiment and as the shared business-protocol reference for follow-up experiments. The names <code>nlu_06b_v3</code>, <code>v3.json</code> and Dialogue V3 identify profile/configuration/pipeline context, not a switch to <code>nlu_11</code>. Reuse the selected factory, request builder and response parser; do not add a parallel protocol. That reproduction baseline is complete. The separately approved <a href="#cpu-autotune">bounded auto-tuner and measured outcome</a> are documented below; they do not replace the historical baseline.</p>
 <h3>The experiment directory in one minute</h3>
-<table><thead><tr><th>Directory</th><th>Role / what to preserve</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Directory</th><th>Role / what to preserve</th></tr></thead><tbody>
 <tr><td><code>inputs/checkpoint-8343/</code></td><td>Acquired checkpoint/tokenizer/template inputs and their provenance. Preparation has already completed; the launcher does not download or reconvert them.</td></tr>
 <tr><td><code>models/</code></td><td>The separate F32 and Q8_0 GGUF weights. These are data, not shared libraries or the executable.</td></tr>
 <tr><td><code>sdk/llama-nfc-v6/</code></td><td>Selected native headers and matching libllama/GGML libraries, including the verified NFC correction. Keep the baseline SDK separate.</td></tr>
@@ -89,7 +98,7 @@ canonical build/tests -> selected binary provenance -> F32 acceptance
 <tr><td><code>tools/</code></td><td>Python orchestration plus existing shell build runner and resource supervisor. Actual model execution remains C++.</td></tr>
 <tr><td><code>build/harness.*/</code></td><td>Fresh private compiler/Bazel work and the resulting executable. Retain the exact work referenced by a build receipt.</td></tr>
 <tr><td><code>results/</code> and <code>logs/</code></td><td>Exclusive run outputs, provenance/acceptance JSON, archive seeds and full bounded logs. Historical results are evidence, not an automatic fallback for a failed new run.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h3>Why a verified archive seed helps</h3>
 <p>The build runner deliberately creates fresh HOME, Bazel output, install, repository and action-cache directories for every stage. That isolates runs, but a cold run may spend its deadline downloading build dependencies before compiling any C++. The failed workflow reached exactly that boundary; it was not an inference failure.</p>
 <p>The v2 correction preserves that isolation: an explicitly prepared, immutable seed contains verified dependency archives, not compiled outputs, model weights, a JDK installation or a live shared cache. Each supervised stage independently copies those archives into its own new repository cache; Bazel still checks the hashes declared by its dependency definitions. Seeding is optional and does not select a different compiler, SDK or model. Tooling checks, explicit seed preparation and the real test/build/model acceptance sequence have passed. Seed availability alone is not a build PASS or a guarantee of no network traffic.</p>
@@ -150,12 +159,12 @@ Retained Q8_0 ──────────────────────
 <p><strong>16 instances total, reused across configurations:</strong> gold-file physical lines1 and8 as independent single queries, probe-file lines1–2, and complete gold groups at lines1–6 and8–13 as12 turns. Fourteen instances have gold labels; the two probes do not. Duplicate query text across tracks/turns is intentional. Single inputs contain only the query column, not labeled TSV. Provenance distinguishes original full-source identities from transferred prefixes.</p>
 <p>Eligibility protects every F32-correct gold case, total correctness and operational/parser/rejection outcomes. Both probes must retain parsed F32 semantics, including frame order and slot multiplicity. Complete eligible configurations rank by median synchronous native <code>Process</code> time, then model-file bytes, then configuration ID. Invalid/incomplete F32 is not replaced with a guessed baseline or quantized winner. One pass over16 instances is a provisional sample gate, not population accuracy or statistical latency confidence.</p>
 <h3>Measured artifacts and outcome</h3>
-<table><thead><tr><th>Model</th><th>File bytes</th><th>Native outcome</th><th>Qualified median</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>File bytes</th><th>Native outcome</th><th>Qualified median</th></tr></thead><tbody>
 <tr><td>F32 / 4 threads</td><td>2,390,151,008</td><td>16 completed generations:14 success,1 parse failure,1 business rejection; invalid reference</td><td>Unavailable</td></tr>
 <tr><td>Retained Q8_0 / 2 and4 threads</td><td>639,446,880</td><td>Both skipped: invalid-reference</td><td>Not measured</td></tr>
 <tr><td>New Q5_K_M / 2 and4 threads</td><td>444,414,816</td><td>Both skipped: invalid-reference</td><td>Not measured</td></tr>
 <tr><td>New Q4_K_M / 2 and4 threads</td><td>396,704,608</td><td>Both skipped: invalid-reference</td><td>Not measured</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p><strong>Actual failure:</strong> <code>multiturn-2-turn5</code>, original gold-file line12, query <code>探路去</code>, frozen native history <code>[]</code>. Raw output was <code>navigation&lt;TAB&gt;explore_way&lt;TAB&gt;destination=</code>. Provider success, decode status0, one callback and EOG completion were observed; the consumer then rejected <code>content_schema / empty_slot_value</code>. The case took817950µs within <code>Process</code>, not an aggregate median. No timeout/resource failure caused rejection. The incomplete-reference assessment placeholder must not be reported as0/14 native accuracy.</p>
 <p><strong>Actual calls:</strong> HTTP16/16 POSTs, no skips; native16/112 maximum attempts, all16 generations completed. HTTP captures contained11 semantic,2 multi-intent and3 rejected outcomes: gold agreement8/14 plus two unannotated probes. Q8/Q5/Q4 native attempts were0. No warmups, automatic retries or baseline ABA replay. Quantizer build exited0 in100.821s; direct-F32 Q5/Q4 quantization exited0 in22.636s/24.386s. Fresh native build exited0 in28.0s. <code>evaluate</code> exited0 after recording F32 child exit4/skips; <code>select</code> exited4 after saving invalid-reference. Stage exit0 is not gold correctness.</p>
 <h3>Read the saved result without inference</h3>
@@ -218,7 +227,7 @@ COMMON=(--root "$ROOT" --run-dir "$RUN" --python "$PY")
 <section id="cpu-continuation" lang="en">
 <h2>Continuation results: Q5_K_M / four threads, subset-qualified</h2>
 <p><strong>18 November 2026 — all six candidates measured.</strong> The approved continuation reused the older16-case sample and saved F32/HTTP evidence. All16 queries remained in every candidate run; only paired ranking used the15 baseline-valid IDs frozen before execution (13 gold annotations and2 probes). The original failed case was not removed from input, repaired or hidden. This follows the initial strict <a href="#cpu-autotune">invalid-reference run above</a>; its saved artifacts remain unchanged.</p>
-<table><thead><tr><th>Configuration</th><th>Same15 median Process (ms)</th><th>Correct /13 subset gold</th><th>Correct /14 total gold</th><th>Subset decision</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Configuration</th><th>Same15 median Process (ms)</th><th>Correct /13 subset gold</th><th>Correct /14 total gold</th><th>Subset decision</th></tr></thead><tbody>
 <tr><td>Saved F32 /4</td><td>1322.931</td><td>6</td><td>6</td><td>Control/fallback only</td></tr>
 <tr><td>Q8_0 /2</td><td>1243.481</td><td>6</td><td>6</td><td>Eligible</td></tr>
 <tr><td>Q8_0 /4</td><td>686.457</td><td>6</td><td>6</td><td>Eligible</td></tr>
@@ -226,7 +235,7 @@ COMMON=(--root "$ROOT" --run-dir "$RUN" --python "$PY")
 <tr><td><strong>Q5_K_M /4</strong></td><td><strong>573.350</strong></td><td>6</td><td>6</td><td><strong>Selected, subset only</strong></td></tr>
 <tr><td>Q4_K_M /2</td><td>862.276</td><td>7</td><td>7</td><td>Excluded: probe drift/new rejection</td></tr>
 <tr><td>Q4_K_M /4</td><td>596.834</td><td>7</td><td>7</td><td>Excluded: probe drift/new rejection</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Q5/four threads had a56.66% lower median than saved F32 on the same15 IDs. Its model remains444,414,816bytes; that is file size, not RAM. These are one-pass measurements with a previously captured F32 control, not statistical latency proof or a controlled repeated benchmark. Q5 preserved baseline correctness; <strong>6/14 total gold correctness is still low</strong> and is not improved by this selection. No HTTP/native speedup or identical deployed model/history claim is made.</p>
 <p><strong>Why not Q4 despite7/14?</strong> Both Q4 configurations changed <code>multiintent-1-turn1</code> from three device-control frames to four unknown-intent frames, violating exact probe agreement, and changed <code>multiturn-2-turn2</code> from a navigation result to business rejection. A higher aggregate score does not erase those regressions. Q8 and Q5 preserved both probes and introduced no subset disqualifiers.</p>
 <p><strong>Unresolved case:</strong> all six candidates still emitted <code>navigation&lt;TAB&gt;explore_way&lt;TAB&gt;destination=</code> for <code>探路去</code>. All six native processes exited4 with complete16-generation accounting and the documented parse failure, not a timeout. The continuation CLI exited0 because it produced an eligible <code>partial-reference/subset-qualified</code> selection. It did not turn that failure into full16-case qualification.</p>
@@ -251,6 +260,221 @@ cat "$CONTINUATION/recommendation.json"</code></pre>
 <p>Fresh optimized build exited0 in28s; continuation exited0 in93s. All42 focused tests passed on Python3.6.9 and3.11.17 with no skips, including real symlinks. Strict17-input build checks passed: the other16 inputs and SDK contract matched the saved build, while the changed historical tuner identity remained separate. Thirty frozen original evidence pins still verified afterward. Context4096/batch512/microbatch128/sequence1/seed0 and requested2/4 generation/batch threads were confirmed.</p>
 <p><strong>Accounting:</strong>96 new native calls,112 cumulative native,16 saved HTTP,0 new HTTP,128 logical attempts; no F32 replay, quantization, warmup or retries. Existing common-deadline sampler and cleanup owner were used, with no second observer. Final attributed allocated disk4,199,317,504bytes plus536,870,912 reserved log bytes remained below8GiB; free102,824,185,856bytes exceeded10GiB. Disk sampling and per-process address-space limits are not RSS, a filesystem quota or proof of production capacity.</p>
 <p>The result is a useful <strong>provisional experiment setting</strong>, not production approval. Keep the empty-slot failure and weak absolute correctness as separate quality work. Do not silently relax the parser, rewrite history or launch more requests. No deployment, service, Android or GPU validation occurred.</p>
+</section>
+
+<section id="context-basics" lang="en">
+<h2>Context, history and KV cache: three different things</h2>
+<p><strong>Learning and planning update, 30 November 2026.</strong> These additions explain concepts and propose experiments. They are not new benchmark results, implemented monitoring or production approval. Start by measuring the existing provider, not by replacing the engine.</p>
+<div class="table-wrap"><table><thead><tr><th>Term</th><th>Plain explanation</th><th>Common wrong direction</th></tr></thead><tbody>
+<tr><td>Conversation history</td><td>The application's record of earlier admitted turns and business state, supplied according to the existing protocol.</td><td>Assuming a loaded model remembers previous independent requests.</td></tr>
+<tr><td>Context window</td><td>The token budget for one sequence: rendered system text, history, query, template tokens and generated output all consume it. Runtime allocation and advertised/training length differ.</td><td>Counting characters/turns instead of final tokens; increasing length without checking memory and long-history quality.</td></tr>
+<tr><td>KV cache</td><td>Attention keys and values for processed tokens. Reuse within generation avoids recomputing preceding work. Reuse across requests needs an additional lifecycle/routing design.</td><td>Treating KV as durable history, or a reuse miss as forgotten conversation.</td></tr>
+<tr><td>Prefix caching</td><td>Reusing compatible KV for an exact token prefix. Model, adapter, positions, attention configuration and runtime must also be compatible.</td><td>Expecting semantically similar or reformatted text to hit the same cache.</td></tr>
+<tr><td>History compaction</td><td>An application policy that shortens what the model sees, such as recent complete turns or structured state. Summarization can lose or invent facts.</td><td>Confusing compaction with KV quantization, cache eviction or context shifting.</td></tr>
+<tr><td>Warm execution</td><td>Can mean loaded weights, warm OS pages, initialized kernels or reusable KV. State which one.</td><td>Reading resident-warm Process timing as proof of cross-request prefix hits.</td></tr>
+</tbody></table></div>
+<p><strong>Current evidence:</strong> this guide documents memory clearing between independent native calls while the model stays resident. Zero cross-request reuse can therefore be intentional; KV remains useful within each generation. A-B-A tests reset, not persistent sessions. The remote provider was not re-inspected for this update; reconcile its source before instrumentation.</p>
+<p><strong>Important for this NLU protocol:</strong> history is serialized inside the user payload, rather than necessarily appended as ordinary chat messages. A new request may share the system prefix but rewrite much of the user message. Measure the longest common <em>token</em> prefix of actual rendered requests before promising a caching gain. Do not change the trained prompt format just to improve hit rate.</p>
+<h3>Capacity and compaction</h3>
+<pre><code>C = effective context limit for this sequence, after initialization
+P = tokens in the complete rendered prompt, including special tokens
+O = reserved maximum new tokens, currently 128 in the baseline
+S = explicit planning safety reserve
+
+admit only if: P + O + S &lt;= C
+headroom_tokens = C - P - O - S
+budget_pressure = (P + O + S) / C</code></pre>
+<p>Example only: C=4096/O=128/S=0 permits P up to 3968 under this rule. A proposed S=64 lowers that to 3904; it is not the historical setting. Use the effective per-sequence limit, not a server's total shared pool. Tokenize the final template. If it does not fit, apply an explicit policy or reject before inference; do not silently cut system instructions, the current query or half a turn.</p>
+<p>Rough dense-attention KV bytes are <code>sum_over_layers(tokens_stored * kv_heads * (key_head_dim * key_bytes + value_head_dim * value_bytes))</code>. Use actual model metadata: GQA uses KV heads, not query heads. Quantization scales, padding, shared prefixes and allocator layout affect exact allocation. Weight precision and KV precision are independent. Larger context usually increases KV needs, but doubling it does not necessarily double total RAM. Read allocation logs and measured process/device memory.</p>
+<ul>
+<li>First compare full history with a deterministic recent-complete-turn window. For NLU, structured state can preserve intent, slots, references, corrections, negations and unresolved questions, but a new serialization needs training/protocol compatibility checks.</li>
+<li>Add summaries only when a simpler policy loses important facts. Model-generated summaries cost another inference and can change meaning.</li>
+<li>Freeze cases for late corrections, negation, similar entities, old destinations referenced later, intent switches, multiple intents and unknown rejection. Judge final parsed semantics, not summary fluency.</li>
+<li>A starting policy to evaluate is compaction above 80% reserved budget pressure, targeting60-70% afterward. These are proposals, not universal thresholds. Re-tokenize; reject cleanly if essentials still do not fit.</li>
+<li>Record policy/source-history versions, before/after tokens, retained/dropped facts and compaction time. Compaction can deliberately reduce prefix reuse; measure total latency and quality together.</li>
+<li>If full history exceeds C, it is not a runnable quality baseline. Use human-labeled state/answers or a separately validated larger-context reference, or label the comparison unavailable.</li>
+</ul>
+</section>
+
+<section id="benchmark-plan" lang="en">
+<h2>A benchmark plan that can explain a regression</h2>
+<p><strong>Separate quality, latency and capacity.</strong> Parser success is not semantic correctness; tokens/s is not request latency. Q5/four threads remains subset-qualified. The 6/14 total gold correctness and empty-slot failure are unresolved, not a production quality baseline.</p>
+<h3>Three measurement layers</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Method</th><th>Boundary</th></tr></thead><tbody>
+<tr><td>Engine</td><td>Matching pinned <code>llama-bench</code>: prompt processing (pp), generation (tg), combined work (pg), several input lengths and existing-context depths.</td><td>Not tokenizer/sampler overhead, business quality, parser, history policy or service latency.</td></tr>
+<tr><td>Native application</td><td>Frozen replay through the actual builder, template, tokenizer, provider and parser; full Process timing plus internal stages.</td><td>Sequential execution does not prove queueing, concurrency or fleet behavior.</td></tr>
+<tr><td>Staging service/fleet</td><td>Real routing, realistic offered arrival rates, independent concurrent sessions, rerouting and bounded failure recovery.</td><td>Engine throughput alone does not prove whole-Dialogue latency or business success.</td></tr>
+</tbody></table></div>
+<p>The pinned benchmark supports <code>-p</code>, <code>-n</code>, <code>-pg</code>, <code>-d</code>, <code>-r</code> and JSON output. Its depth option adds existing context; workload-derived allocation is not the provider's fixed 4096 admission test. It can multiply parameter combinations and runs warmups by default. Inspect the selected binary's help and count the expanded workload first.</p>
+<p><strong>Freeze provenance:</strong> checkpoint/GGUF, SDK plus patch/binary, executable/build mode, tokenizer/template/protocol, thinking/stops, sampler/seed, effective context/output, batch/microbatch, generation/batch threads, weight/KV types, actual backend/offload and hardware/runtime. Freeze corpus and gold before execution. HTTP/native is not a controlled quantization comparison unless their actual model, prompt/history and generation contract match.</p>
+<div class="table-wrap"><table><thead><tr><th>Experiment</th><th>Change first</th><th>Check</th></tr></thead><tbody>
+<tr><td>Context capacity</td><td>P at fixed C/O: short, medium, near-limit, exact-limit, one-token-over-limit.</td><td>Final token count, admission rejection, decode error, truncation and EOG separately. Admission boundaries can be model-free.</td></tr>
+<tr><td>History quality</td><td>Position/distance of required facts: early, middle, recent; add corrections and distractors.</td><td>Fits in context does not mean used correctly.</td></tr>
+<tr><td>Prefix reuse</td><td>Cleared versus reusable state for identical final prompt IDs on a runtime that supports it.</td><td>Exact repeat, append, early prefix edit and unrelated history; potential overlap versus actual reused tokens. Count priming.</td></tr>
+<tr><td>Compaction</td><td>Full versus one frozen policy, with cache policy fixed.</td><td>Task quality, token savings, compaction cost and total latency. Later use a separate 2x2 compaction/cache comparison.</td></tr>
+<tr><td>Weights/compute</td><td>F32/Q8/Q5 first; threads and CPU/GPU separately.</td><td>Identical input IDs, fixed KV type; retain generated differences and semantic gates. Q4 stays diagnostic.</td></tr>
+<tr><td>KV/attention</td><td>KV precision or Flash Attention separately after baseline.</td><td>Actual activation, memory, latency, long-history quality. Unsupported is blocked, not hidden fallback.</td></tr>
+<tr><td>Fleet</td><td>Same node, alternate node, restart, eviction, scale-in, release change.</td><td>Re-prefill may increase latency; lost history, cross-session contamination or duplicate commits are failures.</td></tr>
+</tbody></table></div>
+<h3>A bounded first pilot</h3>
+<ol>
+<li><strong>Inspect first.</strong> Reuse saved evidence and list the fields actually available. Freeze 12 final-request fixtures spanning short/medium/near-limit histories, facts at several positions, corrections and compaction. Keep the old 16 cases as a separate regression suite, not new held-out evaluation.</li>
+<li><strong>Measure two reset-mode configurations.</strong> A newly measured F32 control and Q5/four-thread candidate on the same machine are a reasonable start, if available. Fix C=4096/O=128 and all other settings. Five paired repetitions of 12 admitted final requests give 120 timed generations; two process warmups per configuration add 4, so 124 planned generations with exactly two resident processes. No HTTP, conversion or automatic retry. Preparation turns, restarts and extra warmups need separate accounting.</li>
+<li><strong>Do not invent a cache result.</strong> The documented reset-only provider cannot establish cross-request reuse. Mark that experiment BLOCKED until a designed native reuse path or isolated serving-engine experiment exists. Server flags are not provider flags. Count cache priming and summary-generation calls too.</li>
+<li><strong>Keep histories paired.</strong> First replay identical frozen/teacher-forced history to isolate inference changes. Later run separate closed-loop sessions where each configuration consumes its own prior outputs; that measures accumulated drift, not the same experiment.</li>
+<li><strong>Control noise.</strong> Keep host/load/affinity comparable, alternate baseline/candidate order in reproducible blocks and record load, frequency/thermal conditions and memory pressure where available. Do not clear shared OS caches just to manufacture a cold test.</li>
+<li><strong>Report modestly.</strong> Five repetitions support smoke tests and per-fixture medians, not a p95 SLO. Later use 30 or more paired rounds for median stability and hundreds of representative requests per meaningful bucket for exploratory tails, reporting uncertainty. Repeated prompts are not independent quality examples; estimate quality uncertainty at dialogue/session level.</li>
+<li><strong>Test service capacity later.</strong> In staging, increase independent-session concurrency 1,2,4,... within a declared cap. Control offered arrival rates; count queue wait, rejection, timeout and cancellation. Report successful requests/s within the latency target. A closed-loop client alone can hide overload by slowing its own arrivals.</li>
+</ol>
+<p>Freeze call/time/resource limits before execution, including warmups, priming, compaction calls, logs and memory. This proposed pilot does not renew earlier exhausted budgets. Preserve failed/incomplete attempts. If the control fails its contract, report an invalid reference instead of selecting a faster winner.</p>
+<p><strong>Decision order:</strong> operational success, parser/business semantics and an agreed held-out quality floor first; matched-fixture latency/memory next; representative tail/capacity last. Keep output-token count and stop reason visible: faster early termination is not a faster engine. A paired median increase above10% can be an initial warning, not a universal release gate; confirm noise and meaningful absolute latency. Set SLOs from product needs, not the old 10 warm samples.</p>
+</section>
+
+<section id="observation-plan" lang="en">
+<h2>Observe each turn before building a monitoring stack</h2>
+<p><strong>First implementation to consider later:</strong> extend existing result evidence with one structured record per attempted turn. A CSV comparison plus these records is enough initially. Add a metrics stack when there is a service to operate; do not create a second backend, parser or resource supervisor for logging.</p>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Fields to capture</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Identity</td><td>Schema/run/config/case; logical request/attempt; pseudonymous session/turn; release manifest; machine/worker/device/pool; session-state version.</td><td>Distinguish model, software, routing and history changes. An alias or IP is insufficient.</td></tr>
+<tr><td>Prompt/history</td><td>Rendered-prompt/token-ID identities, prompt tokens, source-history version, admitted/excluded turns and reasons; compaction policy, before/after tokens and time.</td><td>Show what information reached the model; keep protected raw evidence separate.</td></tr>
+<tr><td>Context/cache</td><td>Requested/effective per-sequence C, O, S and headroom; sequence/slot/context epoch; potential prefix tokens, actual reused tokens and newly evaluated prompt tokens; KV precision/allocation; reset/eviction/shift reasons.</td><td>Potential overlap is not a measured hit; zero hits can be expected.</td></tr>
+<tr><td>Timing</td><td>Local monotonic build-request/template/tokenize/compaction/queue/prefill/first-token/generation/parser/reset and total Process/service latency; define overlapping intervals.</td><td>Find the owning stage without adding overlapping timers. Unavailable is null, not zero.</td></tr>
+<tr><td>Outcome/resources</td><td>Output/sample/decode counts with EOG convention; stop reason, raw-output identity, parse/gold/rejection status, RSS/device memory, timeout/retry/cancellation and load.</td><td>Explain short outputs, malformed results, OOM and overload. Model-file size is not RAM.</td></tr>
+</tbody></table></div>
+<p><strong>TTFT caution:</strong> the synchronous callback currently delivers a completed continuation. Its time is completion latency, not client-visible streaming time to first token. Internal first-token time can be instrumented separately. For GPU work, use timings of completed execution, not CPU enqueue time alone. Use local durations plus tracing; do not subtract wall clocks from different machines.</p>
+<h3>What the pinned source exposes</h3>
+<ul>
+<li><code>llama_n_ctx()</code>, <code>llama_n_ctx_seq()</code>, <code>llama_n_seq_max()</code> and <code>llama_model_n_ctx_train()</code> expose different limits. Memory position min/max APIs are not byte-usage or cache-hit counters. Use explicit provider bookkeeping for reused/submitted tokens and clear/recreate events.</li>
+<li><code>llama_perf_context()</code> offers diagnostics when timings are enabled via the matching <code>no_perf</code> setting; the header recommends application-owned performance measurement for third-party apps. Its <code>n_reused</code> means <em>compute-graph reuse</em>, not KV hits.</li>
+<li>An optional <em>llama-server</em> experiment can use <code>--metrics</code>, <code>/metrics</code>, <code>/slots</code>, <code>/tokenize</code> and <code>/apply-template</code>. These are not embedded-provider or LMDeploy endpoints. Running another service is a later architecture choice.</li>
+<li>The pinned server emits <code>timings.cache_n</code> for reused prompt tokens and <code>timings.prompt_n</code> for newly processed prompt tokens. For completed ordinary text without shifts, reconcile their sum with submitted prompt tokens. Exact repeat can still require one token to be re-evaluated for logits. Validate on the actual binary.</li>
+<li><strong>Misleading name:</strong> despite the README wording, pinned <code>send_final_response()</code> assigns <code>tokens_cached</code> from stored slot tokens at completion. Do not use that field alone as prompt-cache hits.</li>
+<li>The pinned metrics implementation emits <code>llamacpp:prompt_tokens_cached_total</code> and <code>llamacpp:prompt_tokens_total</code>, with the latter excluding cached tokens. Over the same interval, token-weighted reuse is <code>delta(cached)/(delta(cached)+delta(processed))</code>; handle restarts/empty denominators. This is not semantic-retention accuracy.</li>
+</ul>
+<h3>A proposed record, not a measurement or current launcher schema</h3>
+<pre><code>{
+  "schema_version": "proposed-turn-v1",
+  "record_kind": "schema-example-not-measurement",
+  "run_id": null, "case_id": null, "config_id": null,
+  "request_id": null, "attempt_id": null, "session_state_version": null,
+  "release_manifest_sha256": null, "worker_id": null, "context_epoch": null,
+  "history_policy": null, "prompt_tokens": null,
+  "context_tokens_effective": null, "output_tokens_reserved": null,
+  "headroom_tokens": null, "potential_prefix_tokens": null,
+  "reused_prompt_tokens": null, "evaluated_prompt_tokens": null,
+  "cache_event": null, "cache_reason": null,
+  "history_tokens_before": null, "history_tokens_after": null,
+  "compaction_ms": null, "queue_ms": null, "prefill_ms": null,
+  "internal_first_token_ms": null, "generation_ms": null, "process_ms": null,
+  "output_tokens": null, "stop_reason": null,
+  "parse_status": null, "semantic_correct": null,
+  "rss_peak_bytes": null, "device_memory_peak_bytes": null
+}</code></pre>
+<p>Keep observations outside the existing seven-field model request. Suggested future reason categories: <code>expected_reset</code>, <code>cold_worker</code>, <code>prefix_changed</code>, <code>history_compacted</code>, <code>worker_changed</code>, <code>evicted</code>, <code>release_changed</code>, <code>decode_error</code>, <code>unknown</code>. Assign a cause only from observed events, not temporal correlation.</p>
+<h3>How to trace a regression</h3>
+<ol>
+<li><strong>Wrong answer:</strong> compare release, source-history version and final prompt IDs first. Changed input points to builder/history/compaction. Identical input points next to inference, then parser/descriptor.</li>
+<li><strong>Slower with lower reuse:</strong> look for reset, compaction, routing, eviction or rollout. More newly processed tokens with similar prefill throughput indicates more work, not necessarily slower kernels.</li>
+<li><strong>Slower with the same work:</strong> inspect queue, competing load, threads/frequency, actual offload, memory pressure and output length.</li>
+<li><strong>More memory:</strong> distinguish allocated KV capacity, live state, retained prefixes, compute buffers and RSS/device memory. Compaction need not return allocated buffers to the OS.</li>
+<li><strong>After a node change:</strong> cold-prefill latency may be expected; forgotten facts, wrong state version or a duplicate commit are not.</li>
+</ol>
+<p>Later service views should separate release/hardware, prompt length, cache state, queue, memory and semantic/parser failures rather than one fleet average. Request/session IDs and prompt hashes belong in protected traces, not high-cardinality metric labels. Restrict management/slot endpoints, redact content and bound retention. Hashes of short private text can also leak information; use keyed identities where needed.</p>
+</section>
+
+<section id="production-design" lang="en">
+<h2>Production across machines: history must survive, KV may not</h2>
+<p><strong>Starting principle:</strong> make a request correct on any <em>compatible</em> healthy worker, then use affinity to avoid re-prefill. Restarts, overload, scale-in and failover make perfect warm-cache locality impossible. They should affect performance without destroying session state.</p>
+<p>For 0.6B, first evaluate a full model replica per eligible machine, not a model split across machines. Retain the embedded C++ path while learning its behavior. A later internal inference service can centralize batching/cache scheduling but adds network, queueing and service ownership. Do not migrate just because an optimization diagram has more features.</p>
+<pre><code>Business request / session owner
+ -> read authoritative admitted history/state at version V
+ -> build exact prompt with the selected protocol
+ -> choose a compatible release/hardware pool
+ -> prefer an eligible warm worker if its queue fits the deadline
+ -> infer with worker-local, disposable context/KV
+ -> validate and parse the completed result
+ -> commit admitted state/history once, conditional on V
+ -> return the business result
+
+On reroute/restart:
+ read the same authorized state -> render -> prefill again
+ do not recover conversation history from GPU memory</code></pre>
+<p>This is a proposed design, not implemented behavior. Preserve one normal turn in flight per session through state completion. Independent sessions may overlap, but the standalone provider is serial and not thread-safe. Serialize it or explicitly design a pool of isolated contexts; a load balancer does not make a shared context safe.</p>
+<div class="table-wrap"><table><thead><tr><th>Concern</th><th>Practical starting design</th><th>Avoid</th></tr></thead><tbody>
+<tr><td>Session truth</td><td>Keep admitted history/structured state and policy version with the existing session owner or durable store. Read V before the request; commit against V after validation.</td><td>The only history copy living in a GPU slot or stickiness cookie. A history database is not automatically a compatible tensor cache.</td></tr>
+<tr><td>Retries/concurrent owners</td><td>Use existing serialization or a versioned lease with fencing. Separate logical request and attempt IDs; make result/state commit idempotent. Resolve ambiguous timeout outcomes.</td><td>Assuming retries execute exactly once. Two attempts may finish; only one result should advance state or trigger a business action.</td></tr>
+<tr><td>Routing</td><td>Filter tenant/security and release/capabilities first, then prefer the session's worker within bounded queue/deadline. Consistent/rendezvous hashing can reduce remapping.</td><td>Random routing when locality matters, or waiting indefinitely on an overloaded sticky node.</td></tr>
+<tr><td>Cache compatibility</td><td>Identity includes exact token prefix, model/adapter, positions/attention settings, KV layout/precision and runtime; namespace by tenant/release. Expire local handles on restart/reload.</td><td>Keys based only on session ID/model alias; reusing another model or precision's KV.</td></tr>
+<tr><td>Different hardware</td><td>Qualify separate CPU/GPU profiles declaring effective context/output, precision/backend, threads/slots and quality. Route by required capability and compare within pools.</td><td>Silently shortening requests for smaller-context workers or hiding CPU fallback as GPU performance. A common container does not supply host-driver or CPU-ISA compatibility.</td></tr>
+<tr><td>Release packaging</td><td>Immutable manifest: weights, tokenizer/template, protocol, SDK/patch, executable, sampling/stops, history policy and hardware profile. Check hashes at startup.</td><td>Mutable latest assets, mixed libraries, or assuming Ubuntu glibc binaries work on CentOS/Android. Containers are optional.</td></tr>
+<tr><td>Readiness/admission</td><td>Ready after load/allocation, a bounded tokenizer/protocol smoke test and actual device/offload check. Bound active sequences, reserved tokens and queues.</td><td>A TCP-only readiness check, unlimited queues, or assuming every maximum-length slot fits memory.</td></tr>
+<tr><td>Rollout/rollback</td><td>Validate new immutable releases, canary eligible sessions, pin session release where practical and drain old workers. Retain a known-good release and state-schema compatibility policy.</td><td>Changing weights/template/history policy mid-session without migration rules, or removing rollback capacity too soon.</td></tr>
+<tr><td>Security/ownership</td><td>Authenticated internal inference/metrics, tenant isolation, input budgets, redacted traces, cache/log retention and an incident/rollback owner.</td><td>Public slot save/restore/debug endpoints, user-selected server paths or cached private prompts shared across tenants.</td></tr>
+</tbody></table></div>
+<h3>When a turn reaches another machine</h3>
+<ol>
+<li>Check release, protocol, security scope and context/output capability. Reroute or explicitly reject if incompatible; do not silently substitute a model or stronger compaction policy.</li>
+<li>Supply authoritative state/history, not merely a cache handle. Missing local KV means cold prefill, with a recorded reason.</li>
+<li>Validate and apply existing history-admission rules once; unknown rejection and parse failures must keep their established semantics.</li>
+<li>Measure reroute latency and quality separately. Same seed does not guarantee identical floating-point output across hardware; require the agreed business correctness.</li>
+</ol>
+<p><strong>Do not start by transferring KV across machines.</strong> It requires compatible model/layout/precision/positions/runtime, bandwidth and coordination. Re-prefill may be cheaper for this small model. Consider shared/distributed KV or disaggregated prefill/decode only after measured re-prefill dominates and a supported engine handles the lifecycle.</p>
+<h3>Production validation sequence</h3>
+<ol>
+<li><strong>One qualified replica:</strong> resolve known quality issues and define held-out quality/SLO requirements; measure repeatable latency and memory.</li>
+<li><strong>Two compatible replicas:</strong> compare affinity, forced alternate-node turns and restart. Require no lost facts, cross-session leakage, duplicate commits or model substitution.</li>
+<li><strong>Bounded staging load:</strong> normal traffic, bursts, mixed long/short prompts, cancellation and a cold replacement. Count successful throughput within latency limits.</li>
+<li><strong>Failure/rollout rehearsal:</strong> drain, scale-in, release mismatch, state-store failure and rollback. Store failure must follow an explicit policy, not silently create an empty conversation.</li>
+</ol>
+<p>For single-worker-failure resilience, provision spare capacity so the remaining workers meet load/SLO after one is lost. Validate mixed-workload capacity including queues, cold starts and memory, not summed ideal tokens/s. CPU/GPU fallback needs separate qualification if it changes precision, quality or latency.</p>
+</section>
+
+<section id="inference-techniques" lang="en">
+<h2>The ten techniques in the image: what they do and when to care</h2>
+<p>The supplied <a href="../llm_inference_tech.png">LLM inference techniques image</a> is a map, not a checklist to implement. These explanations cover general mechanisms; they do not claim that every engine/backend or the native provider implements every feature.</p>
+<h3>1. Prefill / Decode: identify the two workloads</h3>
+<p><strong>Mechanism:</strong> prefill processes known input tokens and builds KV, with many positions processed together. Decode generates subsequent tokens autoregressively, generally one step after another. Large prefill is often compute-heavy; small-batch decode is often memory/launch-overhead limited. Hardware, architecture and batch size matter.</p>
+<p><strong>How:</strong> measure prefill/decode time, first-token latency and total latency over several input/output lengths. Long history and long answers stress different stages. Splitting stages across machines is an advanced design with KV-transfer cost, not a prerequisite. Use actual short NLU output lengths, not an assumed thousand-token chatbot answer.</p>
+<h3>2. KV Cache: avoid recomputing preceding attention state</h3>
+<p><strong>Mechanism:</strong> retain earlier keys/values so each new token does not recompute the entire preceding sequence. Memory grows with token state and model-specific KV dimensions; concurrent long sessions can exhaust it even when weights fit.</p>
+<p><strong>How:</strong> preserve normal within-request caching; record allocation, capacity, clears and isolation. Cross-request retention needs explicit ownership/reset behavior. Compare identical final prompts under cleared/reusable state. Lost cache reuse is not lost history; accidentally reusing another session is a correctness problem.</p>
+<h3>3. Flash Attention: reduce attention memory traffic</h3>
+<p><strong>Mechanism:</strong> tiled attention with online softmax avoids materializing the full attention-score matrix in high-bandwidth memory. It can reduce temporary storage and traffic, especially for long context. It computes attention rather than summarizing the prompt; floating-point ordering can differ.</p>
+<p><strong>How:</strong> use a supported engine/backend on the actual device. The pinned runtime exposes a Flash Attention choice, but model, hardware, build and KV-type support must be checked. Verify effective activation, memory, speed and quality. No supported GPU is not a reason to rewrite the CPU application.</p>
+<h3>4. PagedAttention: allocate KV in blocks</h3>
+<p><strong>Mechanism:</strong> map logical token blocks to physical memory blocks rather than reserving one contiguous maximum-length region per request. This helps fragmentation and concurrent capacity; some engines share compatible blocks. It does not enlarge the model's context or preserve discarded facts.</p>
+<p><strong>How:</strong> evaluate as a serving-engine capability, commonly associated with vLLM-style designs. Measure active-session capacity, block utilization, eviction/preemption and mixed-length latency. Do not call any llama.cpp cache reuse PagedAttention without checking its allocator/attention implementation. Replacing a serial 0.6B engine only for paging is premature.</p>
+<h3>5. Continuous Batching: keep the scheduler busy</h3>
+<p><strong>Mechanism:</strong> remove finished sequences and admit new work between iterations instead of waiting for a static batch to finish. This helps concurrent traffic. Large prefills can delay decode; some engines offer chunked prefill or related scheduling controls.</p>
+<p><strong>How:</strong> compare queue wait, first-token/output-token latency and successful requests/s at controlled concurrency. The pinned llama-server documents batching; the standalone provider does not automatically gain it. Batch independent sessions while preserving one turn in flight per session. Throughput gains must respect latency and bounded queues.</p>
+<h3>6. Quantization: store and move fewer bits</h3>
+<p><strong>Mechanism:</strong> weight quantization reduces storage/bandwidth and can accelerate suitable kernels. KV quantization independently reduces attention-state storage. Dequantization, kernel support and small-model overhead mean speedup is not guaranteed; lower precision can change intent/slot outputs.</p>
+<p><strong>How:</strong> use F32 as diagnostic control, existing Q8 and subset-qualified Q5 as candidates. Keep Q4's known probe/rejection regressions visible. Measure file bytes, resident/device memory, latency and task quality independently. Hold KV precision fixed during weight comparisons, then test supported KV types separately. No new conversion is needed merely to study the existing evidence.</p>
+<h3>7. Kernel Fusion: avoid intermediate memory round trips</h3>
+<p><strong>Mechanism:</strong> combine compatible operations, such as activation/normalization/residual paths, so intermediate values need fewer writes/reads and fewer kernel launches. This is usually backend work, not a rewrite of the application protocol.</p>
+<p><strong>How:</strong> prefer tested runtime kernels. If profiling identifies launch/memory overhead, compare backend builds under matched workloads and check quality/numerics. Do not start custom kernel work before checking whether the engine already implements the optimization and whether it affects total Process time.</p>
+<h3>8. Tensor Parallel: split one model's computation</h3>
+<p><strong>Mechanism:</strong> partition large tensor operations across devices and exchange intermediate results through collectives. This helps oversized or compute-heavy models but adds synchronization/communication, especially across machines.</p>
+<p><strong>How:</strong> start with full independent 0.6B replicas per eligible device. Replicas serve independent requests without per-token cross-device communication. Consider tensor parallelism only after single-device capacity is limiting. Layer splitting, pipeline and tensor parallelism are different; pinned llama.cpp marks tensor split mode experimental. Operate a parallel group as one serving unit.</p>
+<h3>9. Speculative Decoding: propose, then verify</h3>
+<p><strong>Mechanism:</strong> a cheap draft or another proposal method suggests several tokens for target-model verification. Correct verification/sampling can preserve the target distribution in theory, but implementations need validation. Draft cost, acceptance and extra memory determine benefit.</p>
+<p><strong>How:</strong> test a decode-heavy workload against target-only execution. Record draft/verify time, proposed/accepted tokens, total latency and quality. A 0.6B target with short NLU responses may be too cheap for a separate draft to help. Keep it off until measurements justify it; no draft download is needed for this plan.</p>
+<h3>10. Prefix Caching: reuse compatible work across requests</h3>
+<p><strong>Mechanism:</strong> requests with an exact compatible token prefix reuse its KV, often a stable system instruction. It mainly saves prefill, not the remaining answer's decode. Cache is local unless a supported distributed design shares it.</p>
+<p><strong>How:</strong> preserve stable trained prompt parts, prefer compatible warm workers and compare potential overlap with measured reuse. Compaction changes prefixes; releases invalidate them; another machine may have no matching state. Measure total latency and memory, not hit rate alone. Bound retention and isolate tenants.</p>
+<p><strong>Priority here:</strong> now, understand prefill/decode, count tokens, preserve correct resets and measure F32/Q5 quality/latency. Next if justified, evaluate exact-prefix reuse, a qualified GPU/attention backend and batching. Later only if measured bottlenecks demand it, consider paged/distributed KV, custom fusion, tensor parallelism or speculation. Reliability does not require all ten.</p>
+</section>
+
+<section id="learning-roadmap" lang="en">
+<h2>A manageable roadmap</h2>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>Small deliverable</th><th>Finish when</th></tr></thead><tbody>
+<tr><td>Understand one request</td><td>History, final token count, effective context, reset policy, raw output and parsed result.</td><td>You can explain what the model saw and why KV does or does not persist.</td></tr>
+<tr><td>Measure one comparison</td><td>Bounded paired native pilot with per-case quality/timing/memory and explicit unavailable fields.</td><td>You distinguish different work from slower execution. Production quality is not assumed.</td></tr>
+<tr><td>Try one history policy</td><td>Full versus compacted labeled correction/reference cases, including compaction and cache costs where measurable.</td><td>Important facts survive; overflow behavior, policy version and rollback are explicit.</td></tr>
+<tr><td>Prove two-node correctness</td><td>Staging replay with affinity, reroute, restart and duplicate-attempt protection.</td><td>A cache miss changes performance, not authoritative session state.</td></tr>
+<tr><td>Optimize a real bottleneck</td><td>One isolated precision, backend, batching or routing experiment with a matched control.</td><td>Representative gains do not introduce unacceptable quality or operational regressions.</td></tr>
+</tbody></table></div>
+<p><strong>Shortest advice:</strong> do not make correctness depend on sticky GPU memory; do not optimize only tokens/s; do not change model, prompt, precision, hardware and routing together. A simple compatible replica that re-prefills correctly is a better baseline than a complicated cache-sharing system that sometimes forgets the conversation.</p>
+<p class="source">Source boundary: technique explanations are general educational knowledge, not a new literature review. Native API/server-counter details were checked against the locally available pinned 3bb63cb source. No remote machine, deployment, build, model run or live metrics endpoint was tested for this update.</p>
 </section>
 
 <section id="status">
@@ -334,11 +558,11 @@ Android-native model execution → separate NDK / ABI / runtime / device validat
 
 <section id="route">
 <h2>4. Choose one coherent build and runtime environment</h2>
-<table><thead><tr><th>Role</th><th>Responsibility</th><th>Boundary</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Boundary</th></tr></thead><tbody>
 <tr><td>Training server: <code>cloud-222</code></td><td>Read the selected checkpoint and tokenizer/config assets.</td><td>No training, optimizer-state loading or unrelated model search.</td></tr>
 <tr><td>Ubuntu build/test host: <code>new2_wtp184-server</code></td><td>Authoritative Dialogue source, experiment folder, canonical pipeline and standalone CPU tests.</td><td>No workstation-source overwrite or production service restart.</td></tr>
 <tr><td>Deployment host: <code>wtp184-server</code></td><td>Provenance of the selected V3 configuration.</td><td>Configuration inspection is not permission to deploy or run model requests.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <aside class="note"><strong>CPU/GPU 目标服务器：</strong>用户已指定 <code>10.1.120.40</code>。2026-09-21 的历史记录对应主机名 <code>lah-Precision-7820-Tower</code>、账户 <code>daigd</code>。现有环境资料优先复用；CPU 型号、GPU 型号/数量/显存、准确 OS/驱动/toolkit 信息在本次可检索记录中未取到，不能从主机名推断。执行端核对该 IP 与既有 SSH alias、v7 运行记录的映射，缺项只读补齐；不要求用户重新整理整套环境，也不把工作站型号当作 GPU 型号。</aside>
 <p>Use the project's pinned SSH alias/session contract. Do not substitute a raw host, different identity or weakened host-key verification after a connection failure.</p>
 <h3>Validated standalone baseline — Ubuntu only, v6 toolchain and v7 acceptance reports</h3>
@@ -368,11 +592,11 @@ Android-native model execution → separate NDK / ABI / runtime / device validat
   fixtures/                    # reference bytes/tokens, semantics and mocks
   build/  logs/  results/      # owned action directories, evidence and receipts</code></pre>
 <p>Preserve completed SDK/conversion/quantization artifacts; do not rerun expensive preparation merely because the consumer link changed. The runtime uses GGUF, not training pickle/optimizer/scheduler files. Compare transfer hashes and inspect actual tensor/tokenizer metadata rather than inferring compatibility from the model name.</p>
-<table><thead><tr><th>Artifact under <code>models/</code></th><th>Recorded size / metadata</th><th>SHA-256</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Artifact under <code>models/</code></th><th>Recorded size / metadata</th><th>SHA-256</th></tr></thead><tbody>
 <tr><td><code>nlu-v12modi-8343-F32.gguf</code></td><td>2,390,151,008 bytes; 310 F32 tensors.</td><td><code>5447c20c83f0bae0effff4ce12ed397ddfdfa3726f310faca9ced03d8aaf58ba</code></td></tr>
 <tr><td><code>nlu-v12modi-8343-Q8_0.gguf</code></td><td>639,446,880 bytes; 197 Q8_0 + 113 F32 tensors.</td><td><code>095f90d83d7bdd4a606822f0c0bed909ff0f04de460d8068774f8df581f0db15</code></td></tr>
-</tbody></table>
-<p>Both artifacts retain matching tensor shapes, tokenizer and template metadata. After the marker correction, the v7 report records 8/8 fixed calls and 10/10 warm repetitions passing for each of F32 and Q8. The earlier controlled F32/HF comparisons remain diagnostic evidence. Q5_K_M and Q4_K_M are outside this plan.</p>
+</tbody></table></div>
+<p>Both artifacts retain matching tensor shapes, tokenizer and template metadata. After the marker correction, the v7 report records 8/8 fixed calls and 10/10 warm repetitions passing for each of F32 and Q8. The earlier controlled F32/HF comparisons remain diagnostic evidence. Q5_K_M and Q4_K_M were outside that original F32/Q8 acceptance scope; see the later continuation and proposed benchmark sections for their separate status.</p>
 <p><strong>NFC candidate identity from the v6 report:</strong> <code>sdk/llama-nfc-v6/lib/libllama.so.0.7.0</code>, SHA-256 <code>ff961ef94ab277c57acf03e717651418fd9e329e96663a7ecb169a98ff3db882</code>. SDK patch: <code>results/nfc-v6-build/applied.patch</code>. The base commit alone no longer identifies the candidate: retain the patch and binary identity too. The reported public headers, 255 exported llama_* symbol names and four SONAMEs were preserved; that is supporting evidence, not universal ABI certification.</p>
 <h3>Converter and native toolchains are separate</h3>
 <p>The pinned converter needs newer Python/CMake than the host defaults. The successful private converter environment uses Python 3.11.17, CPU Torch 2.11.0, NumPy 2.2.6, Transformers 4.57.6, sentencepiece 0.2.1, protobuf 4.25.8 and the pinned local GGUF package. Official Torch 2.11 pip wheels examined required glibc 2.28; the host has 2.27. The verified isolated environment resolved that preparation issue without replacing system libraries.</p>
@@ -400,11 +624,11 @@ QWEN3_NATIVE_SDK=nfc_v6 PROJECT_DIR=/home/daigd/dialogue \
 THIRD_PARTY_DIR=/home/daigd/dialogue/third_party \
 bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
   qwen3_native_test build-harness</code></pre>
-<table><thead><tr><th>Stage</th><th>Scope / acceptance</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Scope / acceptance</th></tr></thead><tbody>
 <tr><td><code>build-sdk</code>, <code>convert</code>, <code>quantize</code></td><td>Existing preparation stages already passed. Reuse receipts; replay only for an explicitly needed preparation check.</td></tr>
 <tr><td><code>test-harness</code></td><td>Build, dependency-check and test <code>//cu:llm_protocol_test</code>, <code>//cu:nlu_0_6b_offline_backend_test</code>, <code>//experiments/qwen3_native:provider_test</code>. Model-free tests are not inference.</td></tr>
 <tr><td><code>build-harness</code></td><td>Build the experiment's <code>qwen3_native_test</code> and <code>provider_test</code>; validate resulting ELF closure. A successful build is not a model test.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Record actual compile commands, selected compiler, ELF interpreter, dependency versions and resolved paths. Retain <code>--no-allow-shlib-undefined</code>; check runtime binding as well as dependency presence. For trusted built artifacts, the existing bounded <code>ldd -r</code> closure check complements—not replaces—actual test execution. Missing symbols must not be converted into warnings.</p>
 <p>Bazel 1.2.1 imports use the unversioned <code>.so</code> aliases in <code>cc_import</code>; retain their SONAME symlinks and versioned targets in runtime data. Headers, libllama and GGML must come from the same pinned SDK. Resolve the executable from the reported build work directory; no stable <code>bazel-bin</code> link is promised.</p>
 <p><strong>Bounds:</strong> jobs/threads ≤4, sequential test admission, build ≤1800 seconds, test stage ≤1200 seconds, individual native tests ≤120 seconds, log cap 32 MiB, action budget 24 GiB and free reserve ≥10 GiB. Keep monitor failures fail-closed, retain logs, and stop only owned process groups. Never delete a lock or old work tree just to retry.</p>
@@ -429,12 +653,12 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 "&lt;|im_start|&gt;assistant\n"</code></pre>
 <p>旧版 provider/reference 共同强制 false 的路径已成为历史证据。服务当前选中的是 <code>nlu_v10_qwen3_06b_full</code>，不是 checkpoint-8343；模板/tokenizer 哈希相同不能证明权重相同。同 checkpoint 推理对照继续使用 checkpoint-8343。</p>
 <h3>字节、NFC 与编码参数</h3>
-<table><thead><tr><th>项目</th><th>要求</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>要求</th></tr></thead><tbody>
 <tr><td>TAB / LF</td><td>真实 U+0009 / U+000A；不能用字面反斜杠加字母代替。</td></tr>
 <tr><td>分隔符</td><td>沿用 ASCII ;、= 和选中响应 parser 的 : / = 规则。全角标点可以是自然语言内容，不做入口全局转换。</td></tr>
 <tr><td>NFC</td><td>候选 SDK 在 added-token partitioning 后、BPE pretokenization / byte encoding 前，只对选中 Qwen2 原始文本片段且 nfc=true 时应用。不是 NFKC，也不是请求/history 归一化。</td></tr>
 <tr><td>特殊 token</td><td>已抓取 native 调用 add_special=0、parse_special=1。服务路径使用 HF add_special_tokens=True；两个 API 参数不能直接当作同义。所选 tokenizer 的实际插入行为、完整 ID 对照作为判据。</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h3>停止 token 是独立契约项</h3>
 <p>受控 HF 对照匹配 native 观测停止集合 <code>[128247,151643,151645,151662,151663,151664]</code>；保存的 checkpoint 默认是 <code>[151645,151643]</code>。四次观察均终止于 <code>151645</code>。该证据支持已测样例对齐，尚未解决完整部署停止策略的选择。</p>
 <p>GPU 对比应复用 v7 实际有效停止规则，并从运行证据记录该规则；不要因为 checkpoint 默认不同就顺手调整已通过的基线。若后续部署需要修改停止策略，作为明确变更验证，并更新相关 CPU 对照。这个部署差异不重开已完成的 v7，也不能用受控对照宣称与现网 LMDeploy 完全等价。</p>
@@ -442,7 +666,7 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 <section id="provider">
 <h2>8. Reuse the existing hook and pinned native API</h2>
 <p>The public <code>libllama.so</code> C API already supplies model execution. Do not introduce a new <code>libqwen_nlu.so</code>, HTTP service or business parser to make the standalone test work. Read the actual pinned <code>llama.h</code> and provider implementation before copying calls from newer upstream examples.</p>
-<table><thead><tr><th>Boundary</th><th>Pinned API / ownership contract — limited Ubuntu execution validated</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Boundary</th><th>Pinned API / ownership contract — limited Ubuntu execution validated</th></tr></thead><tbody>
 <tr><td>Backend initialization</td><td>The harness owns backend initialization and final release. <code>llama_backend_init()</code> precedes model use; <code>llama_backend_free()</code> follows destruction of all users.</td></tr>
 <tr><td>Resident model</td><td><code>llama_model_load_from_file()</code>, CPU <code>n_gpu_layers=0</code>; vocabulary borrowed through <code>llama_model_get_vocab()</code>. Model outlives context and sampler. For a GPU-enabled build, verify all actual device/offload choices; a zero layer count alone is not a universal CPU-only guarantee.</td></tr>
 <tr><td>Private context</td><td><code>llama_init_from_model()</code>; initial context budget 4096, bounded threads. Reject prompt + output budget overflow; do not truncate history silently.</td></tr>
@@ -452,7 +676,7 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 <tr><td>Completed continuation</td><td>Stop on <code>llama_vocab_is_eog()</code>; collect pieces with <code>llama_token_to_piece()</code>. Reject empty, NUL-containing, thinking/echo or incomplete budget-limited output. Do not return a partial result as success.</td></tr>
 <tr><td>Reset / failure</td><td>Current provider releases the sampler and clears memory with <code>llama_memory_clear(..., true)</code>. A decode error discards context after batch destruction; next admitted call recreates it. Verify recovery with tests.</td></tr>
 <tr><td>Callback lifetime</td><td>Provider publishes one completed continuation through the existing synchronous <code>NluLlmInferenceHook</code>. Backend borrows the binding; callback/request context must not survive hook return. Destroy backend before provider.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p><strong>Sampler caution:</strong> a greedy upstream example may resemble top-k=1 behavior, but it does not prove the entire selected decoding contract is implemented. The WTP184 harness must honor the existing request fields rather than substitute example defaults.</p>
 <h3>Concurrency: keep the test contract distinct from production</h3>
 <p>This standalone provider admits one call at a time and is not thread-safe. A–B–A sequential replay checks tested reset behavior, not concurrent-session safety. Dialogue V3's operating contract is one normal turn in flight <em>per session</em>; different sessions may overlap. Complete turn means required state/history update and ownership release, not first stream chunk or dispatch. Do not share one mutable native context across concurrent sessions or infer a delivery guarantee from a callback signature.</p>
@@ -488,7 +712,7 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 </section>
 <section id="failures">
 <h2>10. Diagnose the owning failure before changing the build</h2>
-<table><thead><tr><th>Symptom</th><th>Evidence-led action</th><th>Do not do this</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Evidence-led action</th><th>Do not do this</th></tr></thead><tbody>
 <tr><td>Undefined <code>logf/expf/powf/log2f@GLIBC_2.27</code></td><td>Confirmed original failure: SDK requires versions absent from CentOS7 libm. Inspect selected libraries/symbols; choose one coherent native development/runtime baseline.</td><td>Raise C++ standard blindly, remove strict linking, copy libc alone or treat a runtime-only bundle as a sysroot.</td></tr>
 <tr><td>Quantizer filesystem crash</td><td>Prior investigation found GCC8 std::filesystem layout mixed with a different runtime implementation. Quantizer-only configuration used compiler-matched libstdc++fs.a at the link tail; successful Q8 result is recorded.</td><td>Apply that archive everywhere without evidence, replace system libstdc++, or discard completed SDK/F32 provenance.</td></tr>
 <tr><td><code>du</code> permission error / supervisor 125</td><td>Bazel's exact empty mode-000 inaccessibleHelperDir is accounted via allocated blocks with identity checks. Other permission failures remain errors.</td><td>Disable monitoring, exclude the whole sandbox, chmod Bazel-owned sentinels or accept incomplete usage.</td></tr>
@@ -498,7 +722,7 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 <tr><td>unknown rejected with missing_tab</td><td>Historical v6 failure: HF and native produced the same raw unknown. v7 corrected the selected marker to unknown; F32 and Q8 acceptance now pass without output rewriting or parser implementation changes.</td><td>Rewrite raw output, weaken all parsers or blame the repaired NFC layer.</td></tr>
 <tr><td>Token / semantic mismatch</td><td>Check checkpoint identity, exact bytes, special tokens, normalization probe and reference provenance before blaming quantization.</td><td>Normalize delimiters, remove a failing probe, strip thinking into success or derive expected labels from model output.</td></tr>
 <tr><td>Missing libraries / illegal instruction</td><td>Inspect interpreter, SONAME links, runtime resolution and CPU features. Native-ISA SDK is not a portable binary guarantee.</td><td>Mix SDK revisions or copy arbitrary host libraries.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <h3>Known evidence locations — retain historical failures and new receipts separately</h3>
 <p>Paths are relative to the experiment root on Ubuntu, not bundled files in this HTML directory.</p>
 <ul>
@@ -516,13 +740,13 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 <section id="deployment">
 <h2>11. Package and integrate only after standalone acceptance</h2>
 <p>Do not distribute this experiment as a validated production package. A later relocatable package should retain the pinned library set and SONAME symlinks, compatible executable, model identity, selected configuration, license/provenance and tested launcher or RUNPATH policy. In-place success is not relocation acceptance.</p>
-<table><thead><tr><th>Later target</th><th>Additional proof required</th></tr></thead><tbody>
+<div class="table-wrap"><table><thead><tr><th>Later target</th><th>Additional proof required</th></tr></thead><tbody>
 <tr><td>Another Linux host / CentOS7</td><td>Actual GLIBC/GLIBCXX/CXXABI closure, loader, CPU ISA and product consumer compatibility. Ubuntu-linked binaries are not automatically CentOS-compatible.</td></tr>
 <tr><td>Android V3 replay</td><td>Callback/parser/history integration with labeled responses and approved test execution. This is contract testing, not model execution.</td></tr>
 <tr><td>Android native model</td><td>Separate NDK build for selected ABI/API level, bionic/libc++ closure, packaging and device model/memory/performance checks. Linux glibc .so files are not Android libraries.</td></tr>
 <tr><td>GPU backend</td><td>See the separate GPU plan. Hardware, toolkit/compiler compatibility, actual offload, memory and equivalence remain unverified. No silent CPU fallback is accepted as a GPU benchmark.</td></tr>
 <tr><td>Q5 / Q4 / production load</td><td>Separate quality/performance scope after the F32/Q8 baseline. Keep model precision and device changes attributable.</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Preserve previous packages/configuration and define rollback before deployment. No system-library replacement, service restart, model request or container operation is implied by a test build.</p>
 </section>
 <section id="references">
@@ -538,6 +762,6 @@ bash /home/daigd/cu-dev-pipeline-v17-dialogue-workspaces.sh \
 <p>Additional primary references: <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md">backend builds</a>, <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md">benchmark scopes</a>, <a href="https://lmdeploy.readthedocs.io/en/latest/llm/api_server.html">LMDeploy HTTP serving</a>. These current upstream documents explain options; implementation must still inspect the pinned source plus the NFC patch. Accessed 2026-10-27.</p>
 <p>When a stage completes, update its evidence row with the result and log reference. Never replace “unrun” with “pass” based on preparation, mocks or source review. This guide assumes no absent ZIP, PDF, fixture bundle, image or <code>run_native_check.py</code>.</p>
 </section>
-<footer><p>文档检查：HTML 结构、内部锚点与配套文件链接已通过静态检查；当前环境缺少可用浏览器，未完成浏览器视觉验证。</p>文档更新 · 2026-10-27 · 已知结果来自上传指南、此前抓取包及用户执行报告；本次未构建、未推理、未改远端配置。v7 DONE 及计时来自用户报告；GPU 目标已指定为 10.1.120.40，具体设备与后端由已有环境记录及只读探测补齐。<a href="#top">返回顶部</a></footer>
+<footer><p lang="en">30 November learning update: context/cache/compaction, controlled benchmarks, observability, multi-machine production and the ten techniques are explanatory plans only. No remote execution or production change occurred.</p><p>文档检查：HTML 结构、内部锚点与配套文件链接已通过静态检查；当前环境缺少可用浏览器，未完成浏览器视觉验证。</p>文档更新 · 2026-11-30 · 已知结果来自上传指南、此前抓取包及用户执行报告；本次未构建、未推理、未改远端配置。v7 DONE 及计时来自用户报告；GPU 目标已指定为 10.1.120.40，具体设备与后端由已有环境记录及只读探测补齐。<a href="#top">返回顶部</a></footer>
 </body>
 </html>
