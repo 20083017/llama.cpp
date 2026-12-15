@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Verified deployment handoff: completed WorkBuddy and Feishu work, current blockers, evidence, and ordered next steps as of December 14, 2026.">
+  <meta name="color-scheme" content="light">
+  <title>WorkBuddy + Feishu | Deployment handoff | 14 December 2026</title>
+  <style>
+    :root{--navy:#132b3b;--ink:#193548;--muted:#536775;--paper:#f4f6f5;--white:#fff;--line:#d6e0e3;--teal:#08685c;--green:#e7f5ef;--amber:#86520b;--amber-bg:#fff4db;--red:#a13337;--red-bg:#fff0ee;--blue:#345c8d;--blue-bg:#edf3fc;--mono:Consolas,"SFMono-Regular",monospace;--sans:"Segoe UI",Arial,sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--sans)}a{color:var(--teal);text-underline-offset:3px}button{font:inherit;cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #d7892b;outline-offset:4px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.1rem,4.5vw,3.65rem);line-height:1.08;letter-spacing:-.045em;margin-bottom:18px;max-width:850px}h2{font-size:1.65rem;letter-spacing:-.025em;line-height:1.22;margin-bottom:10px}h3{font-size:1.04rem;line-height:1.35;margin-bottom:8px}p{margin-bottom:12px}small,.small{font-size:.82rem}.muted{color:var(--muted)}.mono,code,pre{font-family:var(--mono)}code{font-size:.86em;background:#edf1f1;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{margin:12px 0 0;background:#102936;color:#ecf6f3;border-radius:8px;padding:17px;font-size:.81rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}pre code{padding:0;background:none;color:inherit;font-size:inherit}.shell{max-width:1160px;margin:auto;padding:0 28px}.topbar{position:sticky;top:0;z-index:4;background:rgba(255,255,255,.98);border-bottom:1px solid var(--line)}.topbar-inner{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:750;font-size:.84rem;letter-spacing:.025em;color:var(--navy)}nav{display:flex;gap:17px;align-items:center;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none;font-size:.83rem}nav a:hover{text-decoration:underline}.button{display:inline-flex;align-items:center;justify-content:center;background:var(--teal);color:white;border:1px solid var(--teal);border-radius:6px;text-decoration:none;padding:7px 13px;font-size:.82rem;font-weight:650;line-height:1.4}.button.secondary{background:transparent;color:var(--teal);border-color:#9fbfb9}.hero{background:var(--navy);color:#f6fbfa;padding:45px 0 33px;border-bottom:5px solid #a4d9b7}.eyebrow{font-size:.73rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#9ccec3;display:flex;align-items:center;gap:12px;margin-bottom:19px;flex-wrap:wrap}.eyebrow .rule{width:32px;height:2px;background:#9ccec3}.hero .lede{color:#d5e4e9;font-size:1.09rem;max-width:820px;margin-bottom:19px}.hero strong{color:white}.hero-footer{display:flex;justify-content:space-between;align-items:flex-start;gap:28px;padding-top:20px;border-top:1px solid #3c5665;margin-top:24px}.hero-footer p{margin:0;color:#c6d9dc;font-size:.82rem}.hero-footer .right{text-align:right;max-width:405px}.hero code{background:#284453;color:#f0f7f5}.badge{display:inline-block;vertical-align:middle;white-space:nowrap;border-radius:99px;padding:3px 9px;font-size:.68rem;font-weight:750;letter-spacing:.025em;line-height:1.5}.badge.done{color:var(--teal);background:var(--green)}.badge.paused{color:var(--amber);background:var(--amber-bg)}.badge.blocked{color:var(--red);background:var(--red-bg)}.badge.later{color:var(--blue);background:var(--blue-bg)}.hero .badge{padding:4px 11px}.snapshot{padding-top:23px}.snapshot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:17px 19px}.stat .number{font-size:1.85rem;line-height:1.12;font-weight:750;letter-spacing:-.04em;margin-bottom:7px}.stat .label{font-size:.84rem;font-weight:650}.stat .note{font-size:.75rem;color:var(--muted);margin-top:3px}.notice{display:grid;grid-template-columns:105px 1fr;gap:12px;align-items:start;border:1px solid #dfc896;background:var(--amber-bg);border-radius:8px;padding:15px 18px;margin-top:18px;color:#67491d}.notice strong{font-size:.84rem}.notice p{font-size:.85rem;margin:0}.section{padding:34px 0 0}.section-top{display:flex;justify-content:space-between;gap:25px;align-items:flex-start;margin-bottom:17px}.section-top p{color:var(--muted);max-width:710px;margin:0;font-size:.9rem}.section-number{font:600 .73rem var(--mono);color:var(--teal);letter-spacing:.05em;margin-bottom:6px}.panel{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:23px}.flow{display:grid;grid-template-columns:1.02fr 1.1fr 1.1fr 1.15fr;gap:24px}.flow-node{border:1px solid var(--line);border-top:4px solid #738894;border-radius:7px;padding:15px 14px 13px;position:relative;min-width:0;background:#fbfcfc}.flow-node:not(:last-child):after{content:"->";font:bold 17px var(--mono);position:absolute;right:-22px;top:48%;color:#738894}.flow-node.green{border-top-color:var(--teal)}.flow-node.amber{border-top-color:#bb872b}.flow-node.red{border-top-color:var(--red)}.flow-node .tag{font:600 .66rem var(--mono);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}.flow-node h3{margin-bottom:11px;font-size:.98rem}.flow-node p{font-size:.8rem;color:var(--muted);margin:9px 0 0}.flow-note{border-top:1px solid var(--line);padding-top:13px;margin-top:18px;color:var(--muted);font-size:.81rem;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}.columns{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}.checklist{list-style:none;padding:0;margin:0}.checklist li{position:relative;padding:13px 0 13px 31px;border-bottom:1px solid #e7eded;font-size:.86rem}.checklist li:first-child{padding-top:0}.checklist li:first-child:before{top:3px}.checklist li:last-child{border:0;padding-bottom:0}.checklist li:before{content:"OK";position:absolute;left:0;top:17px;width:21px;height:18px;display:flex;align-items:center;justify-content:center;background:var(--green);color:var(--teal);border-radius:4px;font:700 .55rem var(--mono)}.checklist li strong{display:block;color:var(--ink);font-size:.9rem;margin-bottom:3px}.checklist li span{color:var(--muted)}.subpanel{border-left:3px solid var(--red);padding:3px 0 3px 15px;margin:18px 0}.subpanel:first-of-type{margin-top:0}.subpanel:last-child{margin-bottom:0}.subpanel p{font-size:.85rem;color:var(--muted);margin:0}.subpanel.neutral{border-left-color:var(--blue)}.mini-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.mini-metrics div{background:var(--red-bg);padding:11px;border-radius:6px}.mini-metrics b{font-size:1.15rem;display:block;line-height:1.1;color:var(--red)}.mini-metrics span{font-size:.68rem;color:#855155}.caption{font-size:.8rem;color:var(--muted);margin:13px 0 0}.next-list{list-style:none;margin:0;padding:0;counter-reset:step}.next-list>li{display:grid;grid-template-columns:40px 1fr;column-gap:13px;padding:19px 0;border-bottom:1px solid var(--line);counter-increment:step}.next-list>li:first-child{padding-top:0}.next-list>li:last-child{padding-bottom:0;border:0}.next-list>li:before{content:counter(step,decimal-leading-zero);font:700 .85rem var(--mono);width:34px;height:34px;background:#edf3f2;color:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center}.next-list h3{margin:0 0 6px}.next-list p{font-size:.86rem;color:var(--muted);margin:0 0 8px}.step-meta{display:flex;gap:8px;flex-wrap:wrap}.chip{font-size:.69rem;border:1px solid var(--line);border-radius:4px;color:var(--muted);padding:2px 6px}.gate{font-size:.78rem;color:var(--teal);background:#f0f7f4;border-radius:5px;padding:8px 10px;margin-top:9px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.82rem}th{font-size:.71rem;text-transform:uppercase;letter-spacing:.035em;color:var(--muted);font-weight:700;padding:0 12px 10px 0;border-bottom:1px solid var(--line)}td{padding:12px 12px 12px 0;border-bottom:1px solid #e7eded;vertical-align:top}tr:last-child td{border:0}td:last-child,th:last-child{padding-right:0}.status-cell{width:130px}.file-table{table-layout:fixed}.file-table th:first-child{width:205px}.file-table .path{display:block;font:.75rem/1.7 var(--mono);overflow-wrap:anywhere;word-break:break-word;margin-top:4px}.file-table .purpose{color:var(--muted);font-size:.78rem}.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}.timeline{display:grid;grid-template-columns:1fr 1fr;gap:18px}.timeline article{border-top:3px solid var(--teal);padding-top:14px}.timeline article:last-child{border-top-color:#b58230}.timeline time{font:700 .78rem var(--mono);color:var(--teal)}.timeline h3{margin-top:6px}.timeline p{font-size:.85rem;color:var(--muted);margin:0}.list-small{padding-left:19px;font-size:.85rem;margin:10px 0 0}.list-small li{margin:7px 0}.redline{background:var(--red-bg);border:1px solid #eed3d0;border-radius:7px;padding:13px 15px;font-size:.83rem;color:#803637}.file-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hash{font:.73rem/1.75 var(--mono);overflow-wrap:anywhere;background:#f1f5f4;border-radius:5px;padding:10px 12px;margin-top:9px}details{border:1px solid var(--line);border-radius:7px;background:white;margin-top:12px;padding:13px 15px}summary{font-weight:650;cursor:pointer;font-size:.86rem;color:var(--teal)}details>p{font-size:.83rem;color:var(--muted);margin-top:11px}.commands p{font-size:.83rem;color:var(--muted)}.commands h3{margin-top:22px}.commands h3:first-child{margin-top:0}.brief{background:#eaf2ef;border-color:#bdd3c9}.brief pre{max-height:520px;overflow:auto}.feedback{font-size:.78rem;color:var(--teal);min-height:1.5em;margin:8px 0 0}.decision-note{font-size:.86rem;color:var(--muted);margin-top:14px}.footer{margin:34px 0 0;padding:22px 0 30px;border-top:1px solid var(--line);font-size:.77rem;color:var(--muted);display:flex;justify-content:space-between;gap:20px}.footer p{margin:0}.print-only{display:none}
+    @media(max-width:950px){nav a{display:none}.flow{gap:15px}.flow-node:not(:last-child):after{right:-15px;font-size:13px}.columns{grid-template-columns:1fr}.split{grid-template-columns:1fr}.hero-footer{flex-direction:column;gap:12px}.hero-footer .right{text-align:left;max-width:none}.file-table th:first-child{width:150px}}
+    @media(max-width:650px){body{font-size:14px}.shell{padding:0 17px}.topbar-inner{min-height:55px;gap:10px}.brand{font-size:.72rem}.topbar .button{padding:5px 8px;font-size:.73rem}.hero{padding:31px 0 25px}.hero .lede{font-size:1rem}.snapshot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px}.stat .number{font-size:1.65rem}.notice{grid-template-columns:1fr;gap:4px}.section{padding-top:27px}.panel{padding:18px}.flow{grid-template-columns:1fr;gap:17px}.flow-node{padding:12px 14px}.flow-node:not(:last-child):after{content:"v";top:auto;bottom:-17px;right:50%;font-size:13px}.flow-node .tag{margin-bottom:4px}.flow-node h3{display:inline-block;margin:0 10px 0 0}.flow-node p{margin-top:6px}.flow-note{gap:6px}.timeline{grid-template-columns:1fr}.section-top{display:block}.file-table{table-layout:auto}.file-table th:first-child{width:110px}.next-list>li{grid-template-columns:32px 1fr;gap:10px}.next-list>li:before{width:29px;height:29px}.footer{display:block}.footer p+p{margin-top:8px}.toolbar .button{font-size:.75rem}.mini-metrics{gap:5px}.mini-metrics div{padding:9px}pre{padding:13px;font-size:.75rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+    @media print{@page{size:A4;margin:13mm}body{background:white;font-size:9pt;color:#122d3b}.shell{max-width:none;padding:0}.topbar,.toolbar,.button,.feedback{display:none!important}.hero{background:white;color:#122d3b;padding:0 0 16px;border-bottom:2px solid #376b5a}.hero h1{font-size:27pt;max-width:none}.hero strong{color:inherit}.hero .eyebrow,.hero .lede,.hero-footer p{color:#405a64}.hero-footer{margin-top:12px;padding-top:10px;border-color:#b6c8c9}.hero code{background:#edf1f1;color:#193548}.hero-footer .right{text-align:left;max-width:none}.snapshot{padding-top:16px}.snapshot-grid{grid-template-columns:repeat(4,1fr)}.stat{padding:10px 12px}.stat .number{font-size:20pt}.section{padding-top:22px}.panel{padding:15px;border-color:#c5d3d4}.columns,.split{grid-template-columns:1fr}.flow{grid-template-columns:repeat(4,1fr);gap:18px}.flow-node{padding:10px;break-inside:avoid}.flow-node:not(:last-child):after{right:-17px}.flow-node h3{font-size:9pt}.flow-node p{font-size:8pt}.badge{font-size:7pt}h2{font-size:16pt}.notice{padding:10px 12px}.next-list>li{padding:13px 0;break-inside:avoid}.timeline{grid-template-columns:1fr 1fr}.file-table th:first-child{width:150px}pre{background:#f0f4f3;color:#173548;font-size:7.8pt;max-height:none!important}.brief pre{overflow:visible}.footer{margin-top:20px;padding-bottom:0}.print-only{display:block}h2,h3,summary{break-after:avoid}tr,.stat,.subpanel,.notice,.timeline article{break-inside:avoid}details{break-inside:avoid}a{color:inherit}.section-top p{max-width:none}.file-table .path{font-size:7.6pt}.flow-note{font-size:8pt}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">WORKBUDDY / FEISHU &nbsp; HANDOFF</div>
+      <nav aria-label="Handoff sections">
+        <a href="#status">Status</a><a href="#completed">Completed</a><a href="#next">Next steps</a><a href="#files">Files</a><a href="#brief">Agent brief</a>
+        <button class="button secondary" id="print-button" type="button">Print / PDF</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="shell">
+      <div class="eyebrow"><span class="rule" aria-hidden="true"></span> Deployment handoff <span>14 December 2026</span> <span>Plan v4.3</span></div>
+      <h1>Infrastructure prepared.<br>Model execution still blocked.</h1>
+      <p class="lede">The local pilot and packaged plan are tested. Feishu private-DM pairing and status routing worked on December 11. <strong>Today the receiver is stopped, and no durable model job has completed.</strong></p>
+      <span class="badge done">PACKAGE VERIFIED</span> <span class="badge paused">RECEIVER STOPPED</span> <span class="badge blocked">MODEL CHECK FAILED</span> <span class="badge later">CURSOR DEFERRED</span>
+      <div class="hero-footer">
+        <p><strong>Snapshot:</strong> <time datetime="2026-12-14T10:55:49+08:00">14 Dec 2026, 10:55:49 UTC+08:00</time><br>Read-only process and SQLite check. This page does not auto-refresh or run commands.</p>
+        <p class="right"><strong>Keep the existing state.</strong><br>No re-pairing, provider switch, extra grants, automatic retries, service restart, or model call was performed to create this handoff.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="shell">
+    <section class="snapshot" id="status" aria-label="Status at a glance">
+      <div class="snapshot-grid">
+        <article class="stat"><div class="number">45</div><div class="label">Offline tests passed</div><div class="note">Source, deployed copy, extracted ZIP</div></article>
+        <article class="stat"><div class="number">1</div><div class="label">Synthetic job queued</div><div class="note">No model result stored</div></article>
+        <article class="stat"><div class="number">3</div><div class="label">Historical sent replies</div><div class="note">Not evidence of a live receiver today</div></article>
+        <article class="stat"><div class="number">300<span class="small"> s</span></div><div class="label">Local WorkBuddy timeout</div><div class="note">One approved check failed at 46.5 s</div></article>
+      </div>
+      <div class="notice"><strong>Key distinction</strong><p><b>Saved pairing is not a running service.</b> A valid permission Probe is not a delivery test. A standalone synthetic finding is not a completed queue job. The last failure happened <b>before</b> the five-minute limit, so it does not justify increasing the timeout again.</p></div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-heading">
+      <div class="section-top"><div><div class="section-number">01 / SYSTEM MAP</div><h2 id="workflow-heading">Where the workflow stands</h2></div><p>Private, single-owner pilot. The transport and model execution paths have separate acceptance gates.</p></div>
+      <div class="panel">
+        <div class="flow" role="img" aria-label="Owner Feishu private DM was verified historically. Its receiver is currently stopped. SQLite queue is ready with one queued task. WorkBuddy execution is blocked. Cursor review is deferred.">
+          <article class="flow-node green"><div class="tag">Owner channel</div><h3>Feishu private DM</h3><span class="badge done">PAIRED</span><p>Bot: <code>code_assist</code>.<br>Pairing and status worked Dec 11.</p></article>
+          <article class="flow-node amber"><div class="tag">Transport process</div><h3>Event receiver</h3><span class="badge paused">STOPPED NOW</span><p>No receiver process found in this deployment. Autostart is off.</p></article>
+          <article class="flow-node green"><div class="tag">Durable local state</div><h3>Python + SQLite</h3><span class="badge done">READY</span><p>Owner binding saved. One synthetic <code>trace</code> job remains queued.</p></article>
+          <article class="flow-node red"><div class="tag">Model execution</div><h3>WorkBuddy / Hy4</h3><span class="badge blocked">NOT ACCEPTED</span><p><code>hy4std</code>, synthetic only.<br>CLI acceptance still fails.</p></article>
+        </div>
+        <div class="flow-note"><span><b>Coordinator:</b> interactive lead dispatches tasks and reviews durable results; no resident coordinator was deployed.</span><span><b>Cursor branch:</b> not installed/configured for this pilot; review jobs are not ready.</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="completed" aria-labelledby="completed-heading">
+      <div class="section-top"><div><div class="section-number">02 / COMPLETED WORK</div><h2 id="completed-heading">What we have done</h2></div><p>Completed items are supported by local test reports, package checks, API Probe results, or the observed private-DM round trip.</p></div>
+      <div class="columns">
+        <article class="panel">
+          <ul class="checklist">
+            <li><strong>Verified and isolated the starter</strong><span>Checked the original ZIP hash and file parity. Deployed outside the <code>llama.cpp</code> worktree at <code>D:\project\workbuddy-feishu-pilot</code>.</span></li>
+            <li><strong>Prepared the Python runtime</strong><span>Created a dedicated Python 3.14.7 virtual environment; installed <code>lark-oapi==1.9.0</code>; checked imports, SDK interfaces and dependency consistency.</span></li>
+            <li><strong>Configured the Feishu self-built app</strong><span>Bot capability, long connection, <code>im.message.receive_v1</code>, publication and owner-only availability were configured. Credentials were entered privately and are stored under the Windows user profile.</span></li>
+            <li><strong>Verified real pairing and status routing</strong><span>The owner binding is saved. The bot replied to <code>status J-A2B64AC48F244E94</code> with the correct ID, <code>workbuddy</code>, and <code>queued</code>. Three acknowledgement/status sends have receipts.</span></li>
+            <li><strong>Added effective-permission preflight</strong><span><code>Probe</code> checks live tenant grants, not just token acquisition. Missing receive/send capabilities fail; extra grants warn without changing the app.</span></li>
+            <li><strong>Qualified the Windows CLI adapter</strong><span>Invokes pinned Node and bundled CodeBuddy paths without changing global PATH. Accepts a result object or one unambiguous final-result record in a transcript array; validates evidence and reported model identity.</span></li>
+            <li><strong>Kept privacy and transfer restrictions</strong><span>Real WorkBuddy excerpts are blocked by <code>synthetic_only=true</code>. Tools are disabled and MCP selection is strict. Receipt diagnostics log booleans, not message contents, pairing codes or private IDs.</span></li>
+            <li><strong>Implemented bounded timeout configuration</strong><span>Local timeout is 300 seconds. Portable default remains 120 seconds; only integers from 30 to 600 are accepted. No retry or permission bypass was added.</span></li>
+            <li><strong>Released the synchronized v4.3 artifacts</strong><span>Updated English/Chinese HTML, starter scripts, handoff notes, standalone ZIP, both embedded ZIPs and all 16 visible code listings. All 45 tests pass, including tests from fresh ZIP extraction.</span></li>
+          </ul>
+        </article>
+        <aside class="panel" aria-labelledby="blockers-heading">
+          <h3 id="blockers-heading">What is not complete</h3>
+          <div class="subpanel"><h3>WorkBuddy acceptance is the main blocker</h3><p>One earlier standalone diagnostic produced a validated synthetic finding citing <code>E17</code> and <code>E23</code>. Exact pilot checks were unreliable, with empty/non-JSON results and earlier 120-second timeouts. No durable job has a successful result.</p></div>
+          <div class="mini-metrics"><div><b>1</b><span>authorized 300 s attempt</span></div><div><b>46.5 s</b><span>elapsed before failure</span></div><div><b>exit 1</b><span>no checked finding</span></div></div>
+          <p class="caption">Attempt: <time datetime="2026-12-14T10:42:54+08:00">Dec 14, 10:42:54</time> to <time datetime="2026-12-14T10:43:40+08:00">10:43:40 UTC+08:00</time>. The five-minute limit was not reached. The precise underlying error was not retained. <b>No automatic retry followed.</b></p>
+          <div class="subpanel"><h3>Feishu receiver is stopped</h3><p>Zero receiver and zero worker processes were found in this deployment at the handoff snapshot. The saved owner binding and old send receipts survive process exit. Current DM delivery has not been reverified.</p></div>
+          <div class="subpanel neutral"><h3>Broader permissions are not proven necessary</h3><p>The last live Probe saw <b>29 tenant scopes</b>: both recommended grants plus <b>27 extras</b>. They remain unchanged. A working DM status reply does not establish a need for group, history, reaction, pin or chat-management access.</p></div>
+          <div class="subpanel neutral"><h3>Cursor and real investigations are deferred</h3><p>No compatible Cursor CLI is configured; do not submit <code>review</code>. The intended GPT provider was not prepared; Hy4 approval is synthetic-only. No candidate patches, real-data transfer, resident planner, autostart or production release is accepted.</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="next" aria-labelledby="next-heading">
+      <div class="section-top"><div><div class="section-number">03 / ORDERED NEXT STEPS</div><h2 id="next-heading">What the next session should do</h2></div><p>Receiver restoration and model diagnosis are independent. Restore transport without calling a model; do not start an unattended worker until its acceptance gate passes.</p></div>
+      <div class="panel">
+        <ol class="next-list">
+          <li><div><h3>Recheck state, then restore one Feishu receiver</h3><p>Read the handoff and JSON reports; inspect the current process list, SQLite health and saved pairing. If no receiver exists, run one <code>feishu.ps1 -Mode Run</code> process under the original Windows account. Preserve the existing credential vault and owner binding. Update the process record with the new PID, start time and log paths.</p><div class="step-meta"><span class="chip">Owner: next operator / agent</span><span class="chip">Model calls: none</span><span class="chip">No new pairing code</span></div><div class="gate"><b>Acceptance:</b> one receiver process chain, no fatal startup error, current connection observed. Do not kill or trust a process using only a stale PID.</div></div></li>
+          <li><div><h3>Verify a fresh status round trip</h3><p>In the existing paired <code>code_assist</code> private chat, send <code>status J-A2B64AC48F244E94</code>. Expect <code>workbuddy</code> and <code>queued</code>. Check a new sent receipt and inbox event, not just the three historical replies.</p><div class="step-meta"><span class="chip">Owner: human + agent</span><span class="chip">Model calls: none</span></div><div class="gate"><b>Acceptance:</b> fresh DM response and receipt for the correct bound app/chat. No review or comparison job is needed for this check.</div></div></li>
+          <li><div><h3>Prepare a privacy-safe failure capture; obtain new test approval</h3><p>The one approved 300-second check is already consumed. Before another model request, agree on one bounded attempt and capture a sanitized failure category: CLI exit status, timing, envelope shape, final-result status and parsing error. Keep raw transcripts, reasoning, tokens, secrets and message bodies out of the report.</p><div class="step-meta"><span class="chip">Owner: agent prepares; human approves</span><span class="chip">Input needed: one new bounded diagnostic approval</span></div><div class="gate"><b>Acceptance:</b> explicit call budget and failure-capture design. Diagnose login, quota, network, service or output-contract issues from evidence; do not guess or silently retry.</div></div></li>
+          <li><div><h3>Pass the actual pilot model-check, then one durable job</h3><p>Retain <code>hy4std</code>, 300 seconds, synthetic-only data, no tools and strict MCP. Require valid JSON, allowed evidence IDs <code>E17</code> and <code>E23</code>, and missing intent-propagation/Mapper evidence. Record requested versus CLI-reported model separately; if omitted, use <code>cli_reported=null</code>.</p><div class="step-meta"><span class="chip">Dependency: approved diagnostic and valid model-check</span><span class="chip">No fake success or fixture substitution</span></div><div class="gate"><b>Acceptance:</b> only after model-check passes, approve execution of the queued synthetic task once; verify stored result, state, evidence and actual Feishu delivery receipt. Do not start a continuous worker first.</div></div></li>
+          <li><div><h3>Verify the comparison child and recovery behavior</h3><p>After the parent succeeds, send a quoted or explicit <code>compare</code> command. Verify the WorkBuddy child ID, parent link, frozen baseline inputs, result and delivery. Check duplicate-event idempotency and safe handling of blocked/uncertain sends. Keep execution and delivery state separate.</p><div class="step-meta"><span class="chip">Dependency: completed synthetic parent</span><span class="chip">No blind replay of uncertain sends</span></div><div class="gate"><b>Acceptance:</b> a genuine parent/child result chain plus receipts. Offline duplicate tests already pass; live comparison acceptance is still pending.</div></div></li>
+          <li><div><h3>Decide later-stage scope explicitly</h3><p>Map each extra grant to an approved feature before retaining broad access for real use. Separately qualify a compatible Cursor CLI and account, select the intended GPT provider if still required, and agree on redaction and per-job transfer consent. Autostart, a resident coordinator, patch writing and release automation are later decisions.</p><div class="step-meta"><span class="chip">Owner: human / app admin</span><span class="chip">Input needed: provider, Cursor entitlement, data boundary</span></div><div class="gate"><b>Acceptance:</b> documented least-necessary capabilities and tested execution boundaries. Worktrees and temporary directories are not OS isolation.</div></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="decisions" aria-labelledby="decisions-heading">
+      <div class="section-top"><div><div class="section-number">04 / DO NOT CHANGE BY IMPLICATION</div><h2 id="decisions-heading">Agreed configuration and guardrails</h2></div></div>
+      <div class="split">
+        <article class="panel table-wrap">
+          <table><thead><tr><th scope="col">Setting</th><th scope="col">Current decision</th></tr></thead><tbody>
+            <tr><td>Worker model</td><td><code>hy4std</code> / desktop <b>Hy4</b>, not Hy4 flash. Synthetic infrastructure tests only; not the originally intended GPT deployment.</td></tr>
+            <tr><td>Timeout</td><td><b>300 s local</b>; <b>120 s portable default</b>; valid integer range 30-600. Cursor/Feishu timeouts are separate.</td></tr>
+            <tr><td>Retries / fallback</td><td>No automatic retries, no model/provider fallback and no unrestricted permission flags.</td></tr>
+            <tr><td>Data transfer</td><td><code>synthetic_only=true</code>. Real model transfer and real summaries in Feishu remain unauthorized.</td></tr>
+            <tr><td>Owner boundary</td><td>Feishu CN self-built app; one owner, one private DM, one receiver. Group commands and other senders remain rejected.</td></tr>
+            <tr><td>Startup / Cursor</td><td>Autostart disabled. Cursor unconfigured. No production deployment accepted.</td></tr>
+          </tbody></table>
+        </article>
+        <article class="panel">
+          <h3>Permission policy</h3>
+          <p class="small muted">The app currently has broader grants. Preserve them unless the owner/admin approves a change; do not document all 29 as required.</p>
+          <table><thead><tr><th scope="col">Capability</th><th scope="col">Recommended tenant scope</th></tr></thead><tbody><tr><td>Bot DM reception</td><td><code>im:message.p2p_msg:readonly</code></td></tr><tr><td>Send as the bot</td><td><code>im:message:send_as_bot</code></td></tr><tr><td>Required event</td><td><code>im.message.receive_v1</code></td></tr></tbody></table>
+          <p class="decision-note"><code>Probe</code> reads effective approved tenant grants. It recognizes supported legacy receive/send alternatives and reports extras. It does not alter permissions or prove current event delivery.</p>
+          <div class="redline"><b>Secrets stay local.</b> Do not copy the credential XML, App Secret, provider key, webhook URL, pairing code or raw model transcript into a handoff. An earlier exposed webhook was reported rotated/deleted; this pilot does not use it.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="files" aria-labelledby="files-heading">
+      <div class="section-top"><div><div class="section-number">05 / FILES TO OPEN</div><h2 id="files-heading">Source of truth and evidence</h2></div><p>Machine-local paths. No secrets are embedded in this page. The live SQLite state and fresh process checks take precedence over historical logs.</p></div>
+      <div class="panel table-wrap">
+        <table class="file-table"><thead><tr><th scope="col">Artifact</th><th scope="col">Absolute path and purpose</th></tr></thead><tbody>
+          <tr><td><b>Deployment</b></td><td><span class="path">D:\project\workbuddy-feishu-pilot</span><span class="purpose">Actual scripts, virtual environment and local configuration. Outside the llama.cpp worktree.</span></td></tr>
+          <tr><td><b>Full bilingual plan</b></td><td><a class="path" href="file:///D:/project/llama.cpp/multi-ai-agents-interaction-test/GPT_WorkBuddy_Feishu_Integration_Plan.html">D:\project\llama.cpp\multi-ai-agents-interaction-test\GPT_WorkBuddy_Feishu_Integration_Plan.html</a><span class="purpose">v4.3; detailed design, code listings, setup, current status and embedded starter downloads.</span></td></tr>
+          <tr><td><b>Portable scripts</b></td><td><span class="path">D:\project\llama.cpp\multi-ai-agents-interaction-test\WorkBuddy_Feishu_CLI_Starter</span><span class="purpose">Eight packaged files, including tests and the two-scope permission template. Generic model/app/command settings.</span></td></tr>
+          <tr><td><b>Starter ZIP</b></td><td><a class="path" href="file:///D:/project/llama.cpp/multi-ai-agents-interaction-test/WorkBuddy_Feishu_CLI_Starter.zip">D:\project\llama.cpp\multi-ai-agents-interaction-test\WorkBuddy_Feishu_CLI_Starter.zip</a><span class="purpose">Matches both HTML downloads and the displayed listings. SHA-256 below.</span></td></tr>
+          <tr><td><b>Configuration / notes</b></td><td><span class="path">D:\project\workbuddy-feishu-pilot\intake.json</span><span class="path">D:\project\workbuddy-feishu-pilot\DEPLOYMENT.md</span><span class="purpose">Approved non-secret model ID, local executable paths, timeout, transfer policy and chronological deployment record.</span></td></tr>
+          <tr><td><b>Last full validation</b></td><td><span class="path">D:\project\workbuddy-feishu-pilot\runtime\permission-update-validation.json</span><span class="path">D:\project\workbuddy-feishu-pilot\runtime\plan-package-validation.json</span><span class="purpose">Dec 14, 10:48:14 UTC+08:00: syntax and live Probe passed; package parity and 45-test extraction passed; receiver stopped.</span></td></tr>
+          <tr><td><b>One-shot model result</b></td><td><span class="path">D:\project\workbuddy-feishu-pilot\runtime\workbuddy-300s-model-check.json</span><span class="purpose">One attempt, 300 s configured, failed at 46.5 s, exit 1, no retry. Precise failure reason was not retained.</span></td></tr>
+          <tr><td><b>Handoff snapshot</b></td><td><span class="path">D:\project\workbuddy-feishu-pilot\runtime\handoff-snapshot.json</span><span class="purpose">Fresh Dec 14, 10:55:49 UTC+08:00 process/database observation. Read-only capture; no live model or receiver startup.</span></td></tr>
+          <tr><td><b>Durable data</b></td><td><span class="path">C:\Users\TINNOVE\AppData\Local\WorkBuddyPilot\jobs.sqlite3</span><span class="purpose">Paired owner, jobs, inbox/outbox and sent receipts. Preserve; all pilot processes must use the same data directory.</span></td></tr>
+          <tr><td><b>Credential location</b></td><td><span class="path">C:\Users\TINNOVE\AppData\Local\WorkBuddyPilot\feishu-credential.xml</span><span class="purpose">Private encrypted Windows-user credential. Location only: do not inspect/export/share its contents. Run under the original user.</span></td></tr>
+        </tbody></table>
+        <div class="hash"><b>v4.3 ZIP SHA-256</b><br>56d96b4be144c8236743865ae1e5db8882fc99770e5c4708c628d2beec6cf179</div>
+        <p class="caption">This is a separate handoff page, not a new starter release. The original v4.3 plan and ZIP were not modified to create it. Existing repository changes remain uncommitted; no commit, push or PR was created.</p>
+      </div>
+    </section>
+
+    <section class="section" id="history" aria-labelledby="history-heading">
+      <div class="section-top"><div><div class="section-number">06 / SHORT HISTORY</div><h2 id="history-heading">How we got here</h2></div></div>
+      <div class="panel timeline">
+        <article><time datetime="2026-12-11">11 DEC 2026</time><h3>Transport proved; execution not accepted</h3><p>Verified/extracted starter, isolated deployment, SDK, Windows CLI adapter and privacy guards. Fixed exact Feishu tenant permission mismatch, verified pairing and status, and added capability-aware Probe. Added transcript-array support after one valid standalone synthetic finding. Exact model-check remained unreliable. Plan advanced through v4.1 and v4.2.</p></article>
+        <article><time datetime="2026-12-14">14 DEC 2026</time><h3>Five-minute check did not fix the blocker</h3><p>Owner confirmed slow desktop Hy4 responses, authorized a 300 s timeout and exactly one synthetic model-check. All 45 tests passed; the live call failed at 46.5 s. No retry or job execution followed. Plan and ZIP advanced to v4.3. Receiver was found stopped; pairing and queued job persisted.</p></article>
+      </div>
+    </section>
+
+    <section class="section commands" id="commands" aria-labelledby="commands-heading">
+      <div class="section-top"><div><div class="section-number">07 / OPERATOR QUICK REFERENCE</div><h2 id="commands-heading">Commands, with conditions</h2></div><p>Reference only. Viewing this page does not execute these commands. Recheck state before any process launch.</p></div>
+      <div class="split">
+        <article class="panel"><h3>Read current local state</h3><p>No model invocation or Feishu send. These report the local store, not receiver liveness.</p><pre><code>&amp; "D:\project\workbuddy-feishu-pilot\.venv\Scripts\python.exe" "D:\project\workbuddy-feishu-pilot\pilot.py" health
+
+&amp; "D:\project\workbuddy-feishu-pilot\.venv\Scripts\python.exe" "D:\project\workbuddy-feishu-pilot\pilot.py" get J-A2B64AC48F244E94</code></pre><h3>Recheck authentication and grants</h3><p>Read-only Feishu API calls. Does not establish a working event subscription or DM delivery.</p><pre><code>powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "D:\project\workbuddy-feishu-pilot\feishu.ps1" -Mode Probe</code></pre></article>
+        <article class="panel"><h3>Restore one receiver, only after process inspection</h3><p>Conditional next action, <b>not done by this handoff</b>. First confirm no pilot receiver is running, use the original Windows account, and update the process record after launch. Keep the terminal open.</p><pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "D:\project\workbuddy-feishu-pilot\feishu.ps1" -Mode Run</code></pre><h3>Then send in the already paired bot DM</h3><pre><code>status J-A2B64AC48F244E94</code></pre><p class="caption">Do not run <code>pair</code> again. Do not start a WorkBuddy worker, submit <code>review</code>, or invoke another model-check without passing the gates above.</p></article>
+      </div>
+      <details><summary>Offline regression command</summary><p>Runs synthetic/mocked tests in temporary local stores, without a model request or Feishu credentials.</p><pre><code>Push-Location "D:\project\workbuddy-feishu-pilot"
+try {
+    &amp; "D:\project\workbuddy-feishu-pilot\.venv\Scripts\python.exe" -m unittest -v test_pilot
+} finally {
+    Pop-Location
+}</code></pre></details>
+    </section>
+
+    <section class="section" id="brief" aria-labelledby="brief-heading">
+      <div class="section-top"><div><div class="section-number">08 / NEXT-AGENT BRIEF</div><h2 id="brief-heading">Start the next session here</h2></div><div class="toolbar"><button type="button" class="button" id="copy-brief">Copy handoff brief</button><a class="button secondary" href="file:///D:/project/llama.cpp/multi-ai-agents-interaction-test/GPT_WorkBuddy_Feishu_Integration_Plan.html">Open full plan</a></div></div>
+      <article class="panel brief">
+        <p class="small muted">The copyable brief is a deployment handoff, not a PR description or a claim of full production readiness. If copying is blocked by the local browser, select the text manually.</p>
+        <pre id="agent-brief">Resume the private WorkBuddy/Feishu pilot, not llama.cpp core development.
+
+Snapshot: 2026-12-14 10:55:49 UTC+08:00.
+Deployment: D:\project\workbuddy-feishu-pilot
+Plan: D:\project\llama.cpp\multi-ai-agents-interaction-test\GPT_WorkBuddy_Feishu_Integration_Plan.html
+Starter source: D:\project\llama.cpp\multi-ai-agents-interaction-test\WorkBuddy_Feishu_CLI_Starter
+Read first: D:\project\workbuddy-feishu-pilot\DEPLOYMENT.md
+Evidence: D:\project\workbuddy-feishu-pilot\runtime\permission-update-validation.json
+Fresh snapshot: D:\project\workbuddy-feishu-pilot\runtime\handoff-snapshot.json
+
+DONE
+- v4.3 scripts, English/Chinese plan, 8-file ZIP, 2 embedded ZIPs and 16 visible code listings match.
+- 45 offline tests passed in source, deployment and fresh ZIP extraction; syntax/package checks passed.
+- Feishu CN self-built app bot code_assist is paired. Pairing/status were verified on Dec 11; SQLite retains 3 sent replies.
+- Effective permission Probe passed Dec 14 at 10:48:14 +08:00. It saw 29 tenant grants including both required messaging capabilities; 27 extras remain unchanged, not proven necessary.
+- Windows Node/CodeBuddy adapter, strict final-result JSON parsing, evidence validation, private-owner filters, synthetic-only guard and content-free receipt diagnostics are implemented.
+
+CURRENT STATE
+- Zero pilot receiver and zero model-worker processes at snapshot; autostart is off. Recheck before launching anything.
+- Pairing remains saved. Do not run pair or re-enter/share credentials.
+- Job J-A2B64AC48F244E94: workbuddy / trace / queued / no result / no final delivery.
+- hy4std (desktop Hy4) approved only for bundled synthetic tests, not real logs or the originally intended GPT deployment.
+- workbuddy_timeout_seconds=300 locally; portable/fallback default 120; integer range 30-600. Cursor timeout is separate.
+- Transcript-array format is supported, but WorkBuddy pilot acceptance is not passed. An earlier standalone synthetic result is not a successful durable job.
+- One authorized 300 s model-check on Dec 14 started 10:42:54 +08:00, failed exit 1 after 46.5 s, before the limit. Precise error was not retained. No retry or job execution followed.
+- Attempt record: D:\project\workbuddy-feishu-pilot\runtime\workbuddy-300s-model-check.json
+- Cursor is unconfigured; no real-data transfer, autonomous patching, resident coordinator or production release is accepted.
+
+NEXT
+1. Recheck process identity and local store. If none exists, restore exactly one receiver and record its PID/start/logs. Preserve existing owner/credentials. Then verify a fresh status reply in the paired DM.
+2. Prepare sanitized failure capture, and obtain explicit approval before a new bounded synthetic model request. Capture only error category, exit code, timing, envelope shape and validation status; no credentials, raw transcript or reasoning.
+3. Do not infer the last failure is a timeout. No automatic retry, provider switch, longer timeout, real input or unrestricted permission flags.
+4. Only after actual pilot model-check passes and job execution is approved, run the synthetic queued task once, validate E17/E23 + missing Mapper/propagation evidence, and confirm durable result and live receipt.
+5. Then qualify a compare child, parent correlation and duplicate/recovery behavior. Cursor and any real-investigation/GPT provider setup are separate decisions.
+
+Preserve the existing repository changes. No commit, push or PR is authorized. Do not mark the queued job succeeded manually or substitute mocked results.</pre>
+        <p id="copy-result" class="feedback" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <footer class="footer"><p><b>Prepared for local handoff.</b> Self-contained HTML; no remote assets, trackers, secrets or automatic execution.<br>Current-state evidence: <time datetime="2026-12-14T10:55:49+08:00">14 December 2026, 10:55:49 UTC+08:00</time>.</p><p>Infrastructure validated.<br><b>End-to-end model workflow not yet accepted.</b></p></footer>
+  </main>
+
+  <script>
+    document.getElementById('print-button').addEventListener('click', () => window.print());
+    document.getElementById('copy-brief').addEventListener('click', async () => {
+      const brief = document.getElementById('agent-brief');
+      const result = document.getElementById('copy-result');
+      try {
+        if (!navigator.clipboard || !window.isSecureContext) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(brief.textContent.trim());
+        result.textContent = 'Handoff brief copied.';
+      } catch (error) {
+        const range = document.createRange();
+        range.selectNodeContents(brief);
+        const selection = window.getSelection();
+        if (selection) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        result.textContent = 'Brief selected. Press Ctrl+C (or Cmd+C) to copy.';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "host": "Windows 10 or 11, PowerShell",
+  "builder": "Antigravity",
+  "worker_model_id": null,
+  "workbuddy_timeout_seconds": 120,
+  "synthetic_only": true,
+  "workbuddy_command": null,
+  "controller": "Antigravity; local job service persists dispatches and results",
+  "executor": "WorkBuddy Code CLI (trace/compare) and Cursor CLI (code_review)",
+  "feishu_region": "Feishu CN",
+  "feishu_app": "unknown",
+  "pilot_destination": "one private bot DM, paired locally",
+  "route": "synthetic-then-private-DM",
+  "log_alias": null,
+  "question": null,
+  "allow_real_model_transfer": false,
+  "allow_real_summary_in_feishu": false,
+  "autostart": false,
+  "cursor_cli_path": null
+}
